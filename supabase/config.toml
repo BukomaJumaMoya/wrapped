@@ -1,0 +1,11 @@
+# Minimal config for `supabase start` (local development with the Supabase CLI).
+project_id = "kitante-wrapped"
+
+[auth]
+enable_anonymous_sign_ins = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/admin", "http://localhost:4173/admin"]
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]

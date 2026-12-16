@@ -1,0 +1,41 @@
+{
+  "name": "kitante-wrapped",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "2026 Wrapped: The Kitante Edition. Presenter display, live phone voting and downloadable award cards for the Rotaract Club of Kitante.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc -b --pretty",
+    "show:plan": "tsx scripts/show-plan.ts",
+    "nominations:import": "tsx scripts/import-nominations.ts",
+    "cards:render": "tsx scripts/render-cards.ts",
+    "live:pull": "tsx scripts/pull-live-results.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/figtree": "^5.3.1",
+    "@supabase/supabase-js": "^2.47.0",
+    "framer-motion": "^11.15.0",
+    "html-to-image": "^1.11.11",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/papaparse": "^5.3.15",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "papaparse": "^5.4.1",
+    "playwright": "^1.49.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}

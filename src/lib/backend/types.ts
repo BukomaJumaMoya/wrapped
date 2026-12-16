@@ -1,0 +1,55 @@
+import type { PollKind } from '../../content/show';
+
+/** What phones need to know about the open vote. */
+export interface LivePoll {
+  id: string;
+  kind: PollKind;
+  question: string;
+  options: string[];
+  awardId?: string;
+}
+
+export interface LiveState {
+  poll: LivePoll | null;
+  /** Label of what is on stage right now, e.g. "Best Laugh". */
+  sceneLabel: string | null;
+}
+
+export interface Results {
+  pollId: string;
+  counts: Record<string, number>;
+  total: number;
+  words: { w: string; n: number }[];
+  wishes: { id: string; body: string }[];
+  submissions: number;
+}
+
+export interface MyAnswers { choice: string | null; bodies: string[] }
+export type SubmitStatus = 'ok' | 'limit' | 'empty' | 'closed' | 'error';
+export type Unsub = () => void;
+
+export interface Backend {
+  mode: 'demo' | 'supabase';
+
+  // ---- phones
+  /** Signs the phone in (anonymously) and joins the audience count. */
+  joinAudience(): Promise<void>;
+  onLive(cb: (s: LiveState) => void): Unsub;
+  vote(pollId: string, choice: string): Promise<boolean>;
+  submit(pollId: string, body: string): Promise<SubmitStatus>;
+  myAnswers(pollId: string): Promise<MyAnswers>;
+  react(emoji: string): void;
+
+  // ---- presenter
+  /** True when this browser may drive the show (admin session in Supabase; always in demo). */
+  presenterReady(): Promise<boolean>;
+  setLive(poll: LivePoll | null, sceneId: string | null, sceneLabel: string | null): Promise<void>;
+  onResults(pollId: string, cb: (r: Results) => void): Unsub;
+  fetchResults(pollId: string): Promise<Results>;
+  onAudienceCount(cb: (n: number) => void): Unsub;
+  onReaction(cb: (emoji: string) => void): Unsub;
+  hideSubmission(id: string): Promise<void>;
+  resetAll(): Promise<void>;
+}
+
+export const emptyResults = (pollId: string): Results => ({ pollId, counts: {}, total: 0, words: [], wishes: [], submissions: 0 });

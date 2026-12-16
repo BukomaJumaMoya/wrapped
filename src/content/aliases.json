@@ -1,0 +1,4 @@
+{
+  "_comment": "Map the different ways people typed a name to one display name, e.g. \"bukoma\": \"Bukoma Juma Moya\". Keys are matched case-insensitively.",
+  "aliases": {}
+}

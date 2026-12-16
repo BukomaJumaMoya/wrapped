@@ -1,0 +1,13 @@
+.admin { max-width: 760px; margin: 0 auto; padding: 24px 20px 64px; font-size: 17px; }
+.admin h1 { font: 800 clamp(32px, 6vw, 48px)/1.05 var(--display); font-stretch: 125%; margin: 28px 0 8px; color: #c4b5fd; }
+.admin h2 { font: 800 22px/1.2 var(--display); font-stretch: 115%; margin: 0 0 10px; }
+.admin section { background: #141418; border: 1px solid rgba(255, 255, 255, .08); border-radius: 20px; padding: 20px; margin-top: 18px; }
+.admin p { margin: 0 0 12px; line-height: 1.5; opacity: .9; }
+.admin .ok { color: #c9f27a; }
+.admin .msg { color: #ffd27a; }
+.admin form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.admin input { font: 500 16px var(--body); padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .25); background: #0b0b10; color: #fff; }
+.admin .row { display: flex; flex-wrap: wrap; gap: 10px; }
+.admin .wishes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.admin .wishes li { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #0b0b10; border-radius: 12px; padding: 8px 8px 8px 14px; }
+.admin .danger { background: #ff2d95; color: #fff; }

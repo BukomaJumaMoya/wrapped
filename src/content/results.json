@@ -1,0 +1,786 @@
+{
+  "generatedAt": null,
+  "source": "placeholder: run npm run nominations:import",
+  "responses": 0,
+  "awards": {
+    "main-character": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "late-but-worth": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "best-laugh": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "meme-lord": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "camera-magnet": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "screenshot": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "voice-note": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "group-chat-mvp": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "best-reaction": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "storyteller": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "one-more-thing": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "snack-ambassador": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "dance-moves": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "start-a-chant": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "vibe-curator": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "spark-plug": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "plot-twist": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "future-president": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "ive-got-it": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "human-reminder": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "connector": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "emergency-contact": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "best-comeback": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "say-less": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "idea-to-event": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "walking-calendar": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "peacekeeper": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "resourceful": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "multitasker": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "most-improved": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "consistency": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "historian": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "networking-ninja": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "ambassador": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "team-player": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "volunteer-first": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "no-bad-ideas": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "behind-the-scenes": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "peoples-choice": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "legacy": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    },
+    "heart": {
+      "winner": "Nominee A",
+      "nominees": [
+        {
+          "name": "Nominee A",
+          "count": 0
+        },
+        {
+          "name": "Nominee B",
+          "count": 0
+        },
+        {
+          "name": "Nominee C",
+          "count": 0
+        }
+      ],
+      "tie": false,
+      "photo": null
+    }
+  }
+}

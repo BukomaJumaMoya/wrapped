@@ -1,0 +1,108 @@
+/**
+ * Supabase backend: Postgres + Realtime. See supabase/migrations for the schema and RPCs.
+ * - live_state (one row) is pushed to phones through postgres_changes.
+ * - votes/submissions changes are pushed to the presenter (admin-only RLS), which refetches tallies.
+ * - Audience count uses Realtime presence; emoji reactions use Realtime broadcast (nothing stored).
+ */
+import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
+import type { Backend, LivePoll, LiveState, MyAnswers, Results, SubmitStatus } from './types';
+import { emptyResults } from './types';
+
+export function createSupabaseBackend(url: string, anonKey: string): Backend & { client: SupabaseClient } {
+  const sb = createClient(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true }, realtime: { params: { eventsPerSecond: 20 } } });
+
+  let reactions: RealtimeChannel | null = null;
+  const reactionsChannel = () => (reactions ||= sb.channel('reactions', { config: { broadcast: { self: false } } }).subscribe());
+
+  const toLive = (row: { poll: LivePoll | null; scene_label: string | null } | null): LiveState => ({ poll: row?.poll ?? null, sceneLabel: row?.scene_label ?? null });
+
+  async function fetchResults(pollId: string): Promise<Results> {
+    const { data, error } = await sb.rpc('poll_results', { p_poll: pollId });
+    if (error || !data) return emptyResults(pollId);
+    return { ...emptyResults(pollId), ...(data as Results), pollId };
+  }
+
+  return {
+    mode: 'supabase',
+    client: sb,
+
+    async joinAudience() {
+      const { data } = await sb.auth.getSession();
+      if (!data.session) {
+        const { error } = await sb.auth.signInAnonymously();
+        if (error) throw error;
+      }
+      const { data: u } = await sb.auth.getUser();
+      const ch = sb.channel('audience', { config: { presence: { key: u.user?.id || crypto.randomUUID() } } });
+      ch.subscribe(status => { if (status === 'SUBSCRIBED') ch.track({ at: Date.now() }); });
+    },
+
+    onLive(cb) {
+      let alive = true;
+      sb.from('live_state').select('poll, scene_label').eq('id', 1).maybeSingle().then(({ data }) => { if (alive) cb(toLive(data)); });
+      const ch = sb.channel('live-state')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'live_state' }, p => cb(toLive(p.new as never)))
+        .subscribe();
+      // Safety net if a realtime message is missed (mobile networks drop sockets).
+      const iv = window.setInterval(async () => {
+        const { data } = await sb.from('live_state').select('poll, scene_label').eq('id', 1).maybeSingle();
+        if (alive) cb(toLive(data));
+      }, 8000);
+      return () => { alive = false; clearInterval(iv); sb.removeChannel(ch); };
+    },
+
+    async vote(pollId, choice) {
+      const { error } = await sb.rpc('cast_vote', { p_poll: pollId, p_choice: choice });
+      return !error;
+    },
+    async submit(pollId, body): Promise<SubmitStatus> {
+      const { data, error } = await sb.rpc('submit_text', { p_poll: pollId, p_body: body });
+      if (error) return 'error';
+      return (data as SubmitStatus) || 'error';
+    },
+    async myAnswers(pollId): Promise<MyAnswers> {
+      const { data } = await sb.rpc('my_answers', { p_poll: pollId });
+      const d = (data || {}) as Partial<MyAnswers>;
+      return { choice: d.choice ?? null, bodies: d.bodies ?? [] };
+    },
+    react(emoji) {
+      reactionsChannel().send({ type: 'broadcast', event: 'react', payload: { emoji } });
+    },
+
+    async presenterReady() {
+      const { data } = await sb.auth.getSession();
+      if (!data.session) return false;
+      const { data: ok } = await sb.rpc('is_admin');
+      return ok === true;
+    },
+    async setLive(poll, sceneId, sceneLabel) {
+      await sb.rpc('set_live', { p_poll: poll, p_scene: sceneId, p_scene_label: sceneLabel });
+    },
+    onResults(pollId, cb) {
+      let alive = true, timer: number | undefined;
+      const refresh = () => { clearTimeout(timer); timer = window.setTimeout(async () => { const r = await fetchResults(pollId); if (alive) cb(r); }, 150); };
+      refresh();
+      const ch = sb.channel(`results-${pollId}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'votes', filter: `poll_id=eq.${pollId}` }, refresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'submissions', filter: `poll_id=eq.${pollId}` }, refresh)
+        .subscribe();
+      const iv = window.setInterval(refresh, 4000);
+      return () => { alive = false; clearInterval(iv); clearTimeout(timer); sb.removeChannel(ch); };
+    },
+    fetchResults,
+    onAudienceCount(cb) {
+      const ch = sb.channel('audience');
+      ch.on('presence', { event: 'sync' }, () => cb(Object.keys(ch.presenceState()).length)).subscribe();
+      return () => { sb.removeChannel(ch); };
+    },
+    onReaction(cb) {
+      const ch = sb.channel('reactions').on('broadcast', { event: 'react' }, p => {
+        const e = (p.payload as { emoji?: unknown })?.emoji;
+        if (typeof e === 'string') cb(e);
+      }).subscribe();
+      return () => { sb.removeChannel(ch); };
+    },
+    async hideSubmission(id) { await sb.rpc('hide_submission', { p_id: id }); },
+    async resetAll() { await sb.rpc('reset_all'); }
+  };
+}
