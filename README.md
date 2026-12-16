@@ -14,7 +14,7 @@ All **41 nominated categories** are in the show, timed to about **34 minutes** (
 | --- | --- | --- |
 | `/present` | you, on the projector | the show itself |
 | `/` | members, from the QR code | voting, words, wishes, reactions |
-| `/admin` | you | sign in as presenter, **People & photos**, hide wishes, clear rehearsal votes |
+| `/admin` | you | sign in as presenter, **Winners & nominees** (type or import the form CSV), **People & photos**, hide wishes, clear rehearsal votes |
 | `/results` | anyone | every vote, prediction, word cloud and wish from the night |
 | `/hall` and `/card/:id` | winners | their award card, downloadable as a 2160 px PNG |
 
@@ -26,6 +26,8 @@ Two ways to attach a photo to a person; it then appears on their card (as the he
 2. **Drop files in `src/assets/photos/`** named after the person (`Tessa Nakabiri.jpg`), then rebuild.
 
 Names are matched ignoring case, accents and punctuation, so the file or upload name must match how the name appears in `results.json`.
+
+**How to use it:** [docs/guide.md](docs/guide.md) · **Put it online:** [docs/deploy.md](docs/deploy.md)
 
 ## Quick start
 

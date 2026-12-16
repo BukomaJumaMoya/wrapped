@@ -21,9 +21,18 @@ export const RESULTS = data as ResultsFile;
 
 const EMPTY: AwardResult = { winner: 'Winner', nominees: [], tie: false, photo: null };
 
+/** Winners and nominees saved in /admin. They take priority over results.json. */
+let overrides: Record<string, AwardResult> = {};
+export function applyOverrides(o: Record<string, AwardResult>) { overrides = o; }
+export const hasOverride = (id: string) => id in overrides;
+export const overrideCount = () => Object.keys(overrides).length;
+
 export function resultFor(id: string): AwardResult {
-  return RESULTS.awards[id] ?? EMPTY;
+  return overrides[id] ?? RESULTS.awards[id] ?? EMPTY;
 }
+
+/** True for the built-in placeholder names ("Nominee A", "Winner"). */
+export const isPlaceholder = (name: string) => /^(Nominee [A-Z]|Winner|—)$/.test(name.trim());
 
 /** Top three for a ranked reveal, best first, padded so the layout never breaks. */
 export function topThree(id: string): string[] {

@@ -1,4 +1,5 @@
 import type { PollKind } from '../../content/show';
+import type { AwardResult } from '../../content/results';
 
 /** What phones need to know about the open vote. */
 export interface LivePoll {
@@ -52,6 +53,11 @@ export interface Backend {
   resetAll(): Promise<void>;
   /** Every poll opened so far, for the results page. */
   listPolls(): Promise<PollRecord[]>;
+
+  // ---- winners and nominees entered in /admin
+  awardResults(): Promise<Record<string, AwardResult>>;
+  /** Replaces all saved winners/nominees with this set. Admin only. */
+  saveAwardResults(all: Record<string, AwardResult>): Promise<void>;
 
   // ---- people photos
   /** slug → photo URL for everyone with an uploaded photo. */

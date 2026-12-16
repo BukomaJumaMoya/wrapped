@@ -1,61 +1,57 @@
-# Deploy: Supabase + Cloudflare Pages
+# Deploy (the simple way)
 
-Phones talk to Supabase directly (Realtime + Postgres functions); Cloudflare Pages only serves the static app. Both free tiers are plenty for one club night.
+Two free accounts, all in the browser, about 20 minutes. No command line.
 
-## 1. Supabase (database and realtime)
+- **Supabase** holds the votes, names and photos.
+- **Cloudflare Pages** hosts the site and rebuilds it every time the GitHub repo changes.
 
-1. Create a project at <https://supabase.com/dashboard>. Pick the region closest to Kampala (e.g. **eu-west** or **eu-central**).
-2. **SQL Editor** → paste and run each file in `supabase/migrations/` in order (`…000000_init.sql`, then `…010000_people_photos.sql`). The second one creates the public `photos` and `cards` storage buckets.
-3. Still in the SQL editor, add the presenter email(s):
-   ```sql
-   insert into public.admins (email) values ('your-email@example.com');
-   ```
-4. **Authentication → Sign In / Providers**: turn on **Allow anonymous sign-ins** (phones use it) and keep **Email** on (the presenter uses a magic link).
-5. **Authentication → URL Configuration**: set **Site URL** to your Pages URL and add `https://<your-site>/admin` to the redirect URLs.
-6. **Project Settings → API**: copy the **Project URL** and the **anon public** key. Copy the **service_role** key too, for scripts only (never put it in the app).
+## 1. Supabase
 
-Using the Supabase CLI instead: `supabase link --project-ref <ref>` then `supabase db push`.
+1. Go to <https://supabase.com>, sign in with GitHub, **New project**. Name it `kitante-wrapped`, set a database password (save it somewhere), pick the region closest to Uganda (e.g. *Europe (Frankfurt)* or *Europe (London)*), **Create**.
+2. When it’s ready: **SQL Editor** → **New query**. Open [`supabase/setup.sql`](../supabase/setup.sql) on GitHub, copy all of it, paste it in.
+3. On the last line, replace `you@example.com` with your email (the one you’ll use to run the show). Add more lines for anyone else who may run it. Click **Run**. It should say *Success*.
+4. **Authentication → Sign In / Providers**: switch on **Allow anonymous sign-ins** and click **Save**. (Email is on by default; leave it.)
+5. **Project Settings → Data API** (or **API**): keep this tab open. You need the **Project URL** and the **anon public** key.
 
-## 2. Cloudflare Pages (hosting)
+## 2. Cloudflare Pages
 
-**From GitHub (recommended):** Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick this repo.
+1. Go to <https://dash.cloudflare.com>, sign up or sign in.
+2. **Workers & Pages → Create → Pages → Connect to Git**. Connect your GitHub account and choose the `wrapped` repo.
+3. Build settings:
+   - Framework preset: **Vite** (or None)
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+4. **Environment variables** → add two:
+   - `VITE_SUPABASE_URL` = the Project URL from Supabase
+   - `VITE_SUPABASE_ANON_KEY` = the anon public key
+5. **Save and Deploy**. After a couple of minutes you get an address like `https://kitante-wrapped.pages.dev`. That is your site.
 
-- Build command: `npm run build`
-- Build output directory: `dist`
-- Environment variables (Production):
-  - `VITE_SUPABASE_URL` = your Project URL
-  - `VITE_SUPABASE_ANON_KEY` = your anon key
-  - `VITE_PUBLIC_URL` = `https://<project>.pages.dev/` (or your custom domain), the address in the QR code
-  - `VITE_CARDS_BASE_URL` = `https://<ref>.supabase.co/storage/v1/object/public/cards` (after you upload cards)
-  - `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` = `1`
+## 3. Connect the two
 
-Every push to `main` redeploys. `public/_redirects` makes the single-page routes work.
+Back in Supabase: **Authentication → URL Configuration**
+- **Site URL**: your Pages address, e.g. `https://kitante-wrapped.pages.dev`
+- **Redirect URLs** → **Add URL**: `https://kitante-wrapped.pages.dev/admin`
 
-**From your laptop:** fill `.env`, then `npm run build && npx wrangler pages deploy`.
+## 4. Try it
 
-## 3. Cards
+1. Open `https://<your-site>/admin`, enter your email, click **Email me a sign-in link**, open the link from your inbox **on the same device**. You’re now the presenter.
+2. Fill in **Winners & nominees** and **People & photos** (see [guide.md](guide.md)).
+3. Open **Open presenter**. The top bar shows **Live · 0**.
+4. Open `https://<your-site>/` on your phone, using mobile data. The presenter’s count goes up, and the **Grab your phone** scene shows a QR code for that address.
 
-```bash
-npm run build && npm run preview       # terminal 1
-npm run cards:render -- --upload       # terminal 2: renders 82 PNGs and uploads them to the public "cards" bucket
-```
+Every change pushed to `main` on GitHub redeploys automatically.
 
-Then set `VITE_CARDS_BASE_URL` (above) so `/card/:id` downloads the pre-rendered files. Without it, the card page exports the PNG in the browser instead.
+## Later (optional)
 
-## 4. Night-of checklist
-
-- [ ] Rehearse: presenter on the laptop, three or four friends’ phones on the QR code. Then **/admin → Clear all votes**.
-- [ ] Sign in at `/admin` on the projector laptop with a presenter email, then open **Open presenter**. The top bar shows **Live · N** when connected.
-- [ ] Check mobile signal in the room. A QR code is useless if phones can’t get online.
-- [ ] Press **T** once to see the timer; press it again to hide it from the room.
-- [ ] Keep `/admin` open on your phone to hide any wish that shouldn’t go on screen.
-- [ ] After the event: `npm run live:pull` writes the People’s Choice winner into `results.json`; re-render that card.
+- **Custom domain**: Pages project → Custom domains. Then update the Site URL and redirect URL in Supabase.
+- **Print-quality cards for everyone at once**: see “Render all cards” in the README. Not needed: the Download button on each card page makes the PNG in the browser.
 
 ## Troubleshooting
 
-| Symptom | Fix |
+| What you see | Fix |
 | --- | --- |
-| Presenter says “Live voting is off” | Sign in at `/admin` with an email in `public.admins`, then reload `/present`. |
-| Phones say “Can’t connect” | Anonymous sign-ins are off, or the anon key/URL env vars are wrong. |
-| Phones don’t switch to a new vote | Realtime is off for `live_state`: rerun the last block of the migration. Phones also re-check every 8 seconds. |
-| QR points to localhost | Set `VITE_PUBLIC_URL` and redeploy. |
+| Presenter says “Live voting is off” | Sign in at `/admin` with an email from the setup SQL, then reload `/present`. |
+| The sign-in email link opens localhost or an error | Set the Site URL and Redirect URL in Supabase step 3. |
+| Phones say “Can’t connect” | Anonymous sign-ins are off (Supabase step 1.4), or the two env vars are wrong. Fix, then **Retry deployment** in Cloudflare. |
+| Phones don’t switch to the next vote | Pull down to reload the page. Phones also re-check on their own every 8 seconds. |
+| Names or photos don’t show on the show | Reload `/present` after saving in `/admin`. |

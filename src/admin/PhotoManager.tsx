@@ -39,7 +39,7 @@ export function PhotoManager() {
               <div className="pface">{url ? <img src={url} alt={n} /> : <span>{initials(n)}</span>}</div>
               <span className="pname">{n}{local && <small>from photos folder</small>}</span>
               <button className="pill-btn ghost" onClick={() => pick(n)}>{url ? 'Replace' : 'Add photo'}</button>
-              {url && !local && <button className="pill-btn ghost" onClick={async () => { await backend.removePhoto(slugify(n)); await refresh(); }}>Remove</button>}
+              {url && !local && <button className="pill-btn ghost" onClick={async () => { await backend.removePhoto(slugify(n)); await refresh('photos'); }}>Remove</button>}
             </li>
           );
         })}
@@ -53,7 +53,7 @@ export function PhotoManager() {
         <Cropper file={editing.file} name={editing.name} onCancel={() => setEditing(null)} onSave={async blob => {
           try {
             await backend.uploadPhoto(slugify(editing.name), editing.name, blob);
-            await refresh();
+            await refresh('photos');
             setMsg(`Saved ${editing.name}’s photo.`);
             setEditing(null);
           } catch (e) { setMsg(e instanceof Error ? e.message : 'Upload failed.'); }

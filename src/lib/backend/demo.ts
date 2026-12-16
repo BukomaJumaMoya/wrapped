@@ -15,6 +15,7 @@ interface Store {
 
 const KEY = 'kw-demo-store';
 const PHOTOS = 'kw-demo-photos';
+const RESULTS_KEY = 'kw-demo-results';
 const ch = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kw-demo') : null;
 const listeners = new Set<(m: { t: string; [k: string]: unknown }) => void>();
 ch?.addEventListener('message', e => listeners.forEach(l => l(e.data)));
@@ -145,6 +146,12 @@ export function createDemoBackend(): Backend {
     },
     async listPolls(): Promise<PollRecord[]> {
       return Object.values(load().polls).map(p => ({ id: p.id, kind: p.kind, question: p.question, options: p.options, awardId: p.awardId, status: p.open ? 'open' : 'closed' }));
+    },
+    async awardResults() {
+      try { return JSON.parse(localStorage.getItem(RESULTS_KEY) || '{}'); } catch { return {}; }
+    },
+    async saveAwardResults(all) {
+      localStorage.setItem(RESULTS_KEY, JSON.stringify(all));
     },
     async photos() {
       try { return JSON.parse(localStorage.getItem(PHOTOS) || '{}'); } catch { return {}; }

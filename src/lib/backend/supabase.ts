@@ -108,6 +108,18 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
       const { data } = await sb.rpc('list_polls');
       return (data as PollRecord[]) ?? [];
     },
+    async awardResults() {
+      const { data } = await sb.from('award_results').select('award_id, winner, nominees, tie');
+      return Object.fromEntries((data ?? []).map(r => [r.award_id as string, { winner: r.winner as string, nominees: (r.nominees as { name: string; count: number }[]) ?? [], tie: !!r.tie, photo: null }]));
+    },
+    async saveAwardResults(all) {
+      const rows = Object.entries(all).map(([award_id, r]) => ({ award_id, winner: r.winner, nominees: r.nominees, tie: r.tie, updated_at: new Date().toISOString() }));
+      const keep = rows.map(r => r.award_id);
+      if (rows.length) { const { error } = await sb.from('award_results').upsert(rows); if (error) throw error; }
+      const del = sb.from('award_results').delete();
+      const { error } = keep.length ? await del.not('award_id', 'in', `(${keep.map(k => `"${k}"`).join(',')})`) : await del.neq('award_id', '');
+      if (error) throw error;
+    },
     async photos() {
       const { data } = await sb.from('people').select('slug, photo_url').not('photo_url', 'is', null);
       return Object.fromEntries((data ?? []).map(r => [r.slug as string, r.photo_url as string]));

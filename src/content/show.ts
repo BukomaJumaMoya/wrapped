@@ -104,6 +104,8 @@ export function buildShow(): Scene[] {
   return s;
 }
 
-export const SHOW = buildShow();
+/** The run of show. Rebuilt after winners/nominees load from the admin panel (poll options use them). */
+export let SHOW = buildShow();
+export function rebuildShow() { SHOW = buildShow(); }
 
 export const fmtTime = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
