@@ -2,7 +2,6 @@
 -- Phones sign in anonymously (Auth > Sign In / Providers > Anonymous sign-ins must be ON).
 -- The presenter signs in with an email listed in public.admins.
 
-create extension if not exists pgcrypto;
 
 -- ---------------------------------------------------------------- tables
 create table if not exists public.admins (
