@@ -11,3 +11,15 @@
 .admin .wishes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .admin .wishes li { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #0b0b10; border-radius: 12px; padding: 8px 8px 8px 14px; }
 .admin .danger { background: #ff2d95; color: #fff; }
+.admin input[type=search], .admin .row input { flex: 1; min-width: 200px; font: 500 16px var(--body); padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .25); background: #0b0b10; color: #fff; }
+.admin .people { list-style: none; margin: 14px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 520px; overflow: auto; }
+.admin .people li { display: flex; align-items: center; gap: 12px; background: #0b0b10; border-radius: 14px; padding: 8px 10px; }
+.admin .pface { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: #26262e; display: grid; place-items: center; font: 800 18px var(--display); flex: none; }
+.admin .pface img { width: 100%; height: 100%; object-fit: cover; }
+.admin .pname { flex: 1; display: flex; flex-direction: column; font-weight: 600; }
+.admin .pname small { font-weight: 500; opacity: .6; font-size: 13px; }
+.cropper { position: fixed; inset: 0; z-index: 30; background: rgba(9, 9, 11, .9); display: grid; place-items: center; padding: 16px; }
+.cropper .cbox { background: #141418; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 12px; max-width: 380px; width: 100%; }
+.cropper canvas { border-radius: 16px; touch-action: none; cursor: grab; align-self: center; }
+.cropper h2 { margin: 0; }
+.cropper input[type=range] { width: 100%; }

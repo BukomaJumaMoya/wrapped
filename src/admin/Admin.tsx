@@ -5,6 +5,7 @@ import { RESULTS } from '../content/results';
 import { SHOW } from '../content/show';
 import { backend, publicUrl, type Results } from '../lib/backend';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { PhotoManager } from './PhotoManager';
 import './admin.css';
 
 /** Presenter sign-in, live status, moderation and reset. */
@@ -70,6 +71,7 @@ export default function Admin() {
           <Link className="pill-btn" to="/present">Open presenter</Link>
           <a className="pill-btn ghost" href={publicUrl()} target="_blank" rel="noreferrer">Open phone page</a>
           <Link className="pill-btn ghost" to="/hall">Award cards</Link>
+          <Link className="pill-btn ghost" to="/results">Results</Link>
           {who && <button className="pill-btn ghost" onClick={() => sb?.auth.signOut()}>Sign out</button>}
         </div>
       </section>
@@ -79,6 +81,8 @@ export default function Admin() {
         <p>{counts.choice ?? 0} phone votes, {counts.words ?? 0} word cloud and {counts.wishes ?? 0} wish wall open and close on their own as you move through the show. Phones join at <b>{publicUrl()}</b>.</p>
         <p>Nominations: {RESULTS.responses} form responses imported{RESULTS.generatedAt ? ` on ${new Date(RESULTS.generatedAt).toLocaleString()}` : ' (placeholders until you run the importer)'}.</p>
       </section>
+
+      {ready && <PhotoManager />}
 
       {ready && (
         <section>

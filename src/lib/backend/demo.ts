@@ -3,7 +3,7 @@
  * browser with BroadcastChannel. Open /present in one tab and / in a few others
  * (each tab is a separate "phone") to rehearse the whole night offline.
  */
-import type { Backend, LivePoll, LiveState, MyAnswers, Results, SubmitStatus } from './types';
+import type { Backend, LivePoll, LiveState, MyAnswers, PollRecord, Results, SubmitStatus } from './types';
 import { emptyResults } from './types';
 
 interface Store {
@@ -14,6 +14,7 @@ interface Store {
 }
 
 const KEY = 'kw-demo-store';
+const PHOTOS = 'kw-demo-photos';
 const ch = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kw-demo') : null;
 const listeners = new Set<(m: { t: string; [k: string]: unknown }) => void>();
 ch?.addEventListener('message', e => listeners.forEach(l => l(e.data)));
@@ -141,6 +142,26 @@ export function createDemoBackend(): Backend {
     async resetAll() {
       localStorage.removeItem(KEY);
       save(load());
+    },
+    async listPolls(): Promise<PollRecord[]> {
+      return Object.values(load().polls).map(p => ({ id: p.id, kind: p.kind, question: p.question, options: p.options, awardId: p.awardId, status: p.open ? 'open' : 'closed' }));
+    },
+    async photos() {
+      try { return JSON.parse(localStorage.getItem(PHOTOS) || '{}'); } catch { return {}; }
+    },
+    async uploadPhoto(slug, _name, jpeg) {
+      const url = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(jpeg); });
+      const all = await this.photos();
+      all[slug] = url;
+      try { localStorage.setItem(PHOTOS, JSON.stringify(all)); } catch { throw new Error('Browser storage is full. Demo mode keeps photos in this browser only; connect Supabase for real uploads.'); }
+      post({ t: 'photos' });
+      return url;
+    },
+    async removePhoto(slug) {
+      const all = await this.photos();
+      delete all[slug];
+      localStorage.setItem(PHOTOS, JSON.stringify(all));
+      post({ t: 'photos' });
     }
   };
 }

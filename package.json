@@ -12,7 +12,8 @@
     "show:plan": "tsx scripts/show-plan.ts",
     "nominations:import": "tsx scripts/import-nominations.ts",
     "cards:render": "tsx scripts/render-cards.ts",
-    "live:pull": "tsx scripts/pull-live-results.ts"
+    "live:pull": "tsx scripts/pull-live-results.ts",
+    "build:preview": "tsc -b && vite build --mode preview-present"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

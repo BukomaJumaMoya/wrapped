@@ -7,3 +7,4 @@ cards-out/
 .DS_Store
 nominations/*.csv
 test-results/
+dist-preview/

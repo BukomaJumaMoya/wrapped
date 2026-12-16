@@ -5,7 +5,7 @@
  * - Audience count uses Realtime presence; emoji reactions use Realtime broadcast (nothing stored).
  */
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
-import type { Backend, LivePoll, LiveState, MyAnswers, Results, SubmitStatus } from './types';
+import type { Backend, LivePoll, LiveState, MyAnswers, PollRecord, Results, SubmitStatus } from './types';
 import { emptyResults } from './types';
 
 export function createSupabaseBackend(url: string, anonKey: string): Backend & { client: SupabaseClient } {
@@ -103,6 +103,27 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
       return () => { sb.removeChannel(ch); };
     },
     async hideSubmission(id) { await sb.rpc('hide_submission', { p_id: id }); },
-    async resetAll() { await sb.rpc('reset_all'); }
+    async resetAll() { await sb.rpc('reset_all'); },
+    async listPolls(): Promise<PollRecord[]> {
+      const { data } = await sb.rpc('list_polls');
+      return (data as PollRecord[]) ?? [];
+    },
+    async photos() {
+      const { data } = await sb.from('people').select('slug, photo_url').not('photo_url', 'is', null);
+      return Object.fromEntries((data ?? []).map(r => [r.slug as string, r.photo_url as string]));
+    },
+    async uploadPhoto(slug, name, jpeg) {
+      const path = `${slug}-${Date.now()}.jpg`;
+      const up = await sb.storage.from('photos').upload(path, jpeg, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: true });
+      if (up.error) throw up.error;
+      const url = sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+      const { error } = await sb.from('people').upsert({ slug, name, photo_url: url, updated_at: new Date().toISOString() });
+      if (error) throw error;
+      return url;
+    },
+    async removePhoto(slug) {
+      const { error } = await sb.from('people').update({ photo_url: null, updated_at: new Date().toISOString() }).eq('slug', slug);
+      if (error) throw error;
+    }
   };
 }

@@ -7,6 +7,7 @@ Guidance for Claude Code working in this repo.
 - `/present`: projector story (presenter engine in `src/present/`).
 - `/`: phone voting app (`src/vote/`), opened from a QR code.
 - `/hall`, `/card/:id`, `/render/:id/:format`: downloadable award cards (`src/cards/`).
+- `/admin`: presenter sign-in, People & photos (`src/admin/PhotoManager.tsx`), moderation. `/results`: all poll results.
 Backend is Supabase (Postgres RPCs + Realtime), hosting is Cloudflare Pages. With no Supabase env vars the app uses `src/lib/backend/demo.ts` (localStorage + BroadcastChannel across tabs).
 
 ## Commands
@@ -22,6 +23,8 @@ Backend is Supabase (Postgres RPCs + Realtime), hosting is Cloudflare Pages. Wit
 - `src/content/show.ts` builds the scene list from content. Scene kinds map 1:1 to components in `src/present/scenes.tsx`. A scene's `steps` is the number of extra clicks; `poll` opens a phone vote while `openFrom <= step < openUntil`.
 - `src/lib/backend/types.ts` is the contract both backends implement. Change it in both `demo.ts` and `supabase.ts`.
 - Supabase schema: `supabase/migrations/`. Phones write only through `cast_vote` / `submit_text`; presenter actions go through `set_live`, `hide_submission`, `reset_all` and require `is_admin()`. Add a new migration file rather than editing the applied one once it’s deployed.
+- Photos: `src/content/photos.tsx` (`PhotosProvider`, `usePhotos().photoFor(name)`). Uploaded photos (Supabase `people` table + `photos` bucket) win over files in `src/assets/photos/`; matching is by `slugify(name)`.
+- `npm run build:preview` (mode `preview-present`, `VITE_ENTRY=present`) builds a presenter-only, offline, relative-path bundle into `dist-preview/`.
 - Visual system: palettes in `src/lib/palette.ts`; the background shader in `src/lib/ripple.ts` (four fields: ripple, bands, glow, flow); kinetic headlines in `src/components/Kinetic.tsx` (use `|` for line breaks).
 
 ## Conventions
@@ -32,4 +35,4 @@ Backend is Supabase (Postgres RPCs + Realtime), hosting is Cloudflare Pages. Wit
 
 ## Open decisions (ask the owner)
 - Which awards stay `headline` vs `reveal` vs `rapid`, and which become `live` votes (ties from the form are good candidates).
-- Real stats in `event.ts`, signatory names on cards, winner photos.
+- Real stats in `event.ts` and signatory names on cards.

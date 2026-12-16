@@ -1,0 +1,12 @@
+.results .rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-top: 10px; }
+.rcard { background: #141418; border: 1px solid rgba(255, 255, 255, .08); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.rcard.open { border-color: #A3E635; }
+.rcard h2 { margin: 0; font: 800 22px/1.15 var(--display); font-stretch: 115%; color: #c4b5fd; }
+.rbars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rbars li { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, .05); overflow: hidden; font-weight: 600; }
+.rbars li span, .rbars li b { position: relative; z-index: 1; }
+.rbars li i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(196, 181, 253, .25); }
+.rbars li.lead i { background: rgba(163, 230, 53, .35); }
+.rwords { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--display); font-weight: 800; font-stretch: 115%; }
+.rwords small { font: 600 12px var(--body); opacity: .6; }
+.rwishes { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; }

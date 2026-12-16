@@ -5,7 +5,7 @@ Phones talk to Supabase directly (Realtime + Postgres functions); Cloudflare Pag
 ## 1. Supabase (database and realtime)
 
 1. Create a project at <https://supabase.com/dashboard>. Pick the region closest to Kampala (e.g. **eu-west** or **eu-central**).
-2. **SQL Editor** → paste and run `supabase/migrations/20261216000000_init.sql`.
+2. **SQL Editor** → paste and run each file in `supabase/migrations/` in order (`…000000_init.sql`, then `…010000_people_photos.sql`). The second one creates the public `photos` and `cards` storage buckets.
 3. Still in the SQL editor, add the presenter email(s):
    ```sql
    insert into public.admins (email) values ('your-email@example.com');

@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import type { Results } from '../lib/backend';
 import { initials } from '../content/results';
+import { usePhotos } from '../content/photos';
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -27,8 +28,18 @@ export function VoteBars({ options, results, big }: { options: string[]; results
   );
 }
 
+/** Face photo if one exists (uploaded or in src/assets/photos), otherwise initials. */
 export function Avatar({ name, photo, className = 'av' }: { name: string; photo?: string | null; className?: string }) {
-  return <div className={className}>{photo ? <img src={photo} alt={name} /> : <span>{initials(name)}</span>}</div>;
+  const { photoFor } = usePhotos();
+  const src = photoFor(name) ?? photo ?? null;
+  return <div className={className}>{src ? <img src={src} alt={name} /> : <span>{initials(name)}</span>}</div>;
+}
+
+/** Small round face, only when a photo exists. */
+export function Face({ name, className = 'face' }: { name: string; className?: string }) {
+  const { photoFor } = usePhotos();
+  const src = photoFor(name);
+  return src ? <img className={className} src={src} alt="" /> : null;
 }
 
 /** A holographic card pack that rips open when `ripped` turns true. */

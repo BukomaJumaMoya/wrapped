@@ -10,7 +10,7 @@ import { Kinetic, Rise } from '../components/Kinetic';
 import { QR } from '../components/QR';
 import { backend, publicUrl, type Results } from '../lib/backend';
 import { burst } from '../lib/confetti';
-import { Avatar, Pack, ShuffleName, VoteBars } from './parts';
+import { Avatar, Face, Pack, ShuffleName, VoteBars } from './parts';
 
 export interface SceneProps {
   scene: Scene;
@@ -183,7 +183,7 @@ function Headline({ scene, step, live, results }: SceneProps) {
                   <AnimatePresence mode="wait" initial={false}>
                     {step >= r.at ? (
                       <motion.span key="name" className="nm" initial={{ y: '70%', opacity: 0, filter: 'blur(8px)' }} animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }} transition={{ duration: 0.8, ease }}>
-                        <b>{r.name}</b>
+                        <b><Face name={r.name} />{r.name}</b>
                         {count(r.name) > 0 && <small>{count(r.name)} nominations</small>}
                       </motion.span>
                     ) : (
@@ -294,6 +294,7 @@ function Hall({ scene, step }: SceneProps) {
         <Rise className="kick">Hall of Fame · {step + 1} of {awards.length}</Rise>
         <Kinetic text={a.title} className="d h2" delay={0.05} />
         <Rise className="p" delay={0.3}>{a.blurb}</Rise>
+        <AnimatePresence>{landed && <motion.div className="hall-face" initial={{ scale: 0, rotate: -12, opacity: 0 }} animate={{ scale: 1, rotate: -3, opacity: 1 }} transition={{ type: 'spring', stiffness: 180, damping: 12 }}><Face name={r.winner} className="" /></motion.div>}</AnimatePresence>
         <ShuffleName className="d hall-name" pool={pool} final={r.winner} onLand={() => { setLanded(true); burst(1, { y: 0.7 }); bg.pulse(0.35); }} />
         <motion.p className="p q" initial={{ opacity: 0 }} animate={{ opacity: landed ? 1 : 0 }} transition={{ duration: 0.6 }}>{a.line}</motion.p>
       </motion.div>

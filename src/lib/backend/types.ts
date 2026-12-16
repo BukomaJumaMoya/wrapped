@@ -50,6 +50,17 @@ export interface Backend {
   onReaction(cb: (emoji: string) => void): Unsub;
   hideSubmission(id: string): Promise<void>;
   resetAll(): Promise<void>;
+  /** Every poll opened so far, for the results page. */
+  listPolls(): Promise<PollRecord[]>;
+
+  // ---- people photos
+  /** slug → photo URL for everyone with an uploaded photo. */
+  photos(): Promise<Record<string, string>>;
+  /** Upload a square JPEG for a person and return its URL. Presenter/admin only. */
+  uploadPhoto(slug: string, name: string, jpeg: Blob): Promise<string>;
+  removePhoto(slug: string): Promise<void>;
 }
+
+export interface PollRecord extends LivePoll { status?: 'open' | 'closed' }
 
 export const emptyResults = (pollId: string): Results => ({ pollId, counts: {}, total: 0, words: [], wishes: [], submissions: 0 });

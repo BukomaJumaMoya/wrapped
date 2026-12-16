@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useMemo, useState } from 'react';
 import { AWARDS, type Award } from '../content/awards';
 import { EVENT } from '../content/event';
 import { initials, resultFor } from '../content/results';
+import { usePhotos } from '../content/photos';
 import type { BgMode } from '../content/show';
 import { PALETTES } from '../lib/palette';
 import { cssFallback, renderArt } from '../lib/ripple';
@@ -14,13 +15,19 @@ const hash = (t: string) => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >
 const MODES: BgMode[] = ['ripple', 'flow', 'bands'];
 
 /** Name size steps down for long names so they never break the layout. */
-function nameSize(name: string, format: CardFormat) {
-  const n = name.length, big = format === 'story';
+function nameSize(name: string, format: CardFormat, photo: boolean) {
+  const n = name.length, big = format === 'story' && !photo;
   if (n <= 8) return big ? 150 : 128;
   if (n <= 12) return big ? 120 : 104;
   if (n <= 18) return big ? 100 : 88;
   if (n <= 26) return big ? 84 : 74;
   return big ? 72 : 64;
+}
+
+/** Long award titles step down too, so the photo layout always fits. */
+function titleSize(title: string, format: CardFormat, photo: boolean) {
+  const base = format === 'story' ? (photo ? 80 : 96) : (photo ? 62 : 76);
+  return title.length > 34 ? Math.round(base * 0.78) : title.length > 22 ? Math.round(base * 0.9) : base;
 }
 
 interface Props { award: Award; format: CardFormat; artScale?: number; onReady?: () => void }
@@ -31,6 +38,8 @@ interface Props { award: Award; format: CardFormat; artScale?: number; onReady?:
  */
 export const AwardCard = forwardRef<HTMLDivElement, Props>(function AwardCard({ award, format, artScale = 1, onReady }, ref) {
   const r = resultFor(award.id);
+  const { photoFor, loaded } = usePhotos();
+  const photo = photoFor(r.winner) ?? r.photo;
   const pal = PALETTES[award.palette];
   const { w, h } = CARD_SIZE[format];
   const no = AWARDS.findIndex(a => a.id === award.id) + 1;
@@ -45,19 +54,19 @@ export const AwardCard = forwardRef<HTMLDivElement, Props>(function AwardCard({ 
   }, [award.palette, mode, w, h, artScale, seed]);
 
   useEffect(() => {
-    if (art === undefined || !onReady) return;
+    if (art === undefined || !onReady || !loaded) return;
     let done = false;
-    const imgs = r.photo ? [r.photo] : [];
+    const imgs = photo ? [photo] : [];
     Promise.all([document.fonts.ready, ...imgs.map(src => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = src; }))])
       .then(() => requestAnimationFrame(() => { if (!done) onReady(); }));
     return () => { done = true; };
-  }, [art, onReady, r.photo]);
+  }, [art, onReady, photo, loaded]);
 
   const sigs = EVENT.signatories;
   const style = useMemo(() => ({ width: w, height: h, ['--c-tc' as string]: pal.text, ['--c-solid' as string]: pal.solid }), [w, h, pal]);
 
   return (
-    <div ref={ref} className={`card card-${format}`} style={style} data-ready={art !== undefined}>
+    <div ref={ref} className={`card card-${format}${photo ? ' has-photo' : ''}`} style={style} data-ready={art !== undefined}>
       <div className="card-art" style={art ? { backgroundImage: `url(${art})` } : { background: cssFallback(award.palette) }} />
       <div className="card-shade" />
       <div className="card-in">
@@ -66,13 +75,20 @@ export const AwardCard = forwardRef<HTMLDivElement, Props>(function AwardCard({ 
           <span className="card-no">No. {String(no).padStart(2, '0')} / {AWARDS.length}</span>
         </header>
 
+        {photo && (
+          <div className="card-hero">
+            <img src={photo} alt={r.winner} crossOrigin={photo.startsWith('http') ? 'anonymous' : undefined} />
+            <span className="card-sticker">#{String(no).padStart(2, '0')}</span>
+          </div>
+        )}
+
         <div className="card-body">
           <p className="card-kick">{EVENT.edition} · Hall of Fame</p>
-          <h1 className="card-title">{award.title}</h1>
+          <h1 className="card-title" style={{ fontSize: titleSize(award.title, format, !!photo) }}>{award.title}</h1>
           <div className="card-rule" />
           <p className="card-to">Awarded to</p>
-          {r.photo ? <img className="card-photo" src={r.photo} alt={r.winner} /> : format === 'story' ? <div className="card-initials">{initials(r.winner)}</div> : null}
-          <p className="card-name" style={{ fontSize: nameSize(r.winner, format) }}>{r.winner}</p>
+          {!photo && format === 'story' && <div className="card-initials">{initials(r.winner)}</div>}
+          <p className="card-name" style={{ fontSize: nameSize(r.winner, format, !!photo) }}>{r.winner}</p>
           <p className="card-cite">{award.citation}</p>
         </div>
 

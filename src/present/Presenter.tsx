@@ -13,7 +13,7 @@ const plannedStart = SHOW.reduce<number[]>((acc, _s, i) => (acc.push(i ? acc[i -
 const plannedTotal = SHOW.reduce((t, s) => t + s.seconds, 0);
 
 export default function Presenter() {
-  const offline = useMemo(() => new URLSearchParams(location.search).has('offline'), []);
+  const offline = useMemo(() => import.meta.env.VITE_ENTRY === 'present' || new URLSearchParams(location.search).has('offline'), []);
   const [live, setLive] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [pos, setPos] = useState({ i: startIndex(), step: 0 });

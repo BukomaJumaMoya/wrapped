@@ -146,3 +146,10 @@
 .story span { font-size: var(--k); opacity: .85; }
 .load { width: min(100%, 900px); height: 14px; border-radius: 14px; background: rgba(255, 255, 255, .15); overflow: hidden; }
 .load i { display: block; height: 100%; background: #A3E635; border-radius: 14px; }
+
+/* faces */
+.nm b { display: inline-flex; align-items: center; gap: .35em; }
+.face { width: 1.15em; height: 1.15em; border-radius: 50%; object-fit: cover; flex: none; border: 3px solid var(--tc); }
+.hall-face:empty { display: none; }
+.hall-face img { width: min(22vh, 15vw); height: min(22vh, 15vw); border-radius: 28px; object-fit: cover; border: 6px solid var(--tc); box-shadow: 0 30px 80px rgba(0, 0, 0, .5); display: block; }
+.fb .av { width: 78%; border-radius: 24px; }

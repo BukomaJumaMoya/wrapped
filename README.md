@@ -8,6 +8,25 @@ The Rotaract Club of Kitante’s year in review, built as a real app:
 
 All **41 nominated categories** are in the show, timed to about **34 minutes** (`npm run show:plan`).
 
+## The pages
+
+| Address | Who uses it | What it is |
+| --- | --- | --- |
+| `/present` | you, on the projector | the show itself |
+| `/` | members, from the QR code | voting, words, wishes, reactions |
+| `/admin` | you | sign in as presenter, **People & photos**, hide wishes, clear rehearsal votes |
+| `/results` | anyone | every vote, prediction, word cloud and wish from the night |
+| `/hall` and `/card/:id` | winners | their award card, downloadable as a 2160 px PNG |
+
+## Faces on cards
+
+Two ways to attach a photo to a person; it then appears on their card (as the hero image), on reveal cards, in the ranked lists and in the Hall of Fame:
+
+1. **Upload in `/admin` → People & photos**: pick a photo, drag and zoom to frame the face, save. Stored in Supabase Storage, live everywhere straight away.
+2. **Drop files in `src/assets/photos/`** named after the person (`Tessa Nakabiri.jpg`), then rebuild.
+
+Names are matched ignoring case, accents and punctuation, so the file or upload name must match how the name appears in `results.json`.
+
 ## Quick start
 
 ```bash
@@ -26,7 +45,7 @@ Open <http://localhost:5173/present> in one tab and <http://localhost:5173/> in 
 | T | run-of-show timer (planned vs actual) |
 | A | autoplay the Hall of Fame (12 s per award) |
 
-Add `?offline` to the presenter URL to skip every live-voting scene.
+Add `?offline` to the presenter URL to skip every live-voting scene. `npm run build:preview` makes a presenter-only build in `dist-preview/` that runs from any folder, no server needed.
 
 ## Make it yours
 
