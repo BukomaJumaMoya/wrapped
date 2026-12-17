@@ -6,6 +6,7 @@
  */
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
 import type { Backend, LivePoll, LiveState, MyAnswers, PollRecord, Results, SubmitStatus } from './types';
+import type { Award } from '../../content/awards';
 import { emptyResults } from './types';
 
 export function createSupabaseBackend(url: string, anonKey: string): Backend & { client: SupabaseClient } {
@@ -121,9 +122,28 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
       const { error } = keep.length ? await del.not('award_id', 'in', `(${keep.map(k => `"${k}"`).join(',')})`) : await del.neq('award_id', '');
       if (error) throw error;
     },
+    async awardCategories() {
+      const { data, error } = await sb.from('award_category_config').select('categories').eq('id', 'main').maybeSingle();
+      if (error) throw error;
+      return data ? data.categories as Award[] : null;
+    },
+    async saveAwardCategories(all) {
+      const { error } = await sb.from('award_category_config').upsert({ id: 'main', categories: all, updated_at: new Date().toISOString() });
+      if (error) throw error;
+    },
     async photos() {
       const { data } = await sb.from('people').select('slug, photo_url').not('photo_url', 'is', null);
       return Object.fromEntries((data ?? []).map(r => [r.slug as string, r.photo_url as string]));
+    },
+    onPhotos(cb) {
+      const channel = sb.channel('people-photos')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'people' }, () => {
+          sb.from('people').select('slug, photo_url').not('photo_url', 'is', null).then(({ data }) => {
+            cb(Object.fromEntries((data ?? []).map(r => [r.slug as string, r.photo_url as string])));
+          });
+        })
+        .subscribe();
+      return () => { void sb.removeChannel(channel); };
     },
     async uploadPhoto(slug, name, jpeg) {
       const path = `${slug}-${Date.now()}.jpg`;

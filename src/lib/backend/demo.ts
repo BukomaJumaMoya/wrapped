@@ -4,6 +4,7 @@
  * (each tab is a separate "phone") to rehearse the whole night offline.
  */
 import type { Backend, LivePoll, LiveState, MyAnswers, PollRecord, Results, SubmitStatus } from './types';
+import type { Award } from '../../content/awards';
 import { emptyResults } from './types';
 
 interface Board { live: LiveState; polls: Record<string, LivePoll & { open: boolean }> }
@@ -16,6 +17,7 @@ const MINE = 'kw-demo-p:';
 const HIDDEN = 'kw-demo-hidden';
 const PHOTOS = 'kw-demo-photos';
 const RESULTS_KEY = 'kw-demo-results';
+const CATEGORIES_KEY = 'kw-demo-categories';
 const ch = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kw-demo') : null;
 const listeners = new Set<(m: { t: string; [k: string]: unknown }) => void>();
 ch?.addEventListener('message', e => listeners.forEach(l => l(e.data)));
@@ -168,8 +170,26 @@ export function createDemoBackend(): Backend {
     async saveAwardResults(all) {
       localStorage.setItem(RESULTS_KEY, JSON.stringify(all));
     },
+    async awardCategories() {
+      try {
+        const saved = localStorage.getItem(CATEGORIES_KEY);
+        return saved === null ? null : JSON.parse(saved) as Award[];
+      } catch { return null; }
+    },
+    async saveAwardCategories(all) {
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(all));
+      post({ t: 'categories' });
+    },
     async photos() {
       try { return JSON.parse(localStorage.getItem(PHOTOS) || '{}'); } catch { return {}; }
+    },
+    onPhotos(cb) {
+      const sync = (m: { t: string }) => {
+        if (m.t !== 'photos') return;
+        try { cb(JSON.parse(localStorage.getItem(PHOTOS) || '{}')); } catch { cb({}); }
+      };
+      listeners.add(sync);
+      return () => listeners.delete(sync);
     },
     async uploadPhoto(slug, _name, jpeg) {
       const url = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(jpeg); });

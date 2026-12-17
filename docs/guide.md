@@ -27,6 +27,14 @@ Sign-in emails are limited by Supabase’s free email service (a few per hour, a
 2. **Photos.** `/admin` → **People & photos** → **Add photo** next to a name → drag and zoom → **Save photo**.
 3. **Cards.** Open `/hall` and spot-check a few cards.
 
+### 2. Edit award categories
+In **Award categories**:
+- Add or delete categories, reorder them for the show, and edit the ID, exact form title, display title, blurb, stage line, card citation, act, format and palette.
+- The category ID is used internally for results and phone polls. Keep it unique and use lowercase words separated by hyphens.
+- The form title must match the CSV column name exactly. Importing nominations will use it to find the responses for that category.
+- `headline` and `live` categories are phone/presenter moments; `reveal` and `rapid` are on-stage award reveals.
+- Click **Save categories**. The show, winners panel, voting, cards and results reload with the new list. Use **Restore defaults** to return to the 41 built-in categories.
+
 ## Rehearsal (about 30 minutes, you + 2 or 3 friends)
 
 1. Laptop: sign in (above). Open `/present`. Confirm the green **Live · 0**. Press **F** for full screen.
@@ -44,8 +52,7 @@ Sign-in emails are limited by Supabase’s free email service (a few per hour, a
 
 4. Tap an emoji on a phone: it floats up on the screen.
 5. Open `/results` on a phone: everything from the rehearsal is there.
-6. **Clear the rehearsal:** `/admin` → **After the rehearsal** → **Clear all votes** → OK. `/results` now says “No votes yet”. Winners and photos stay.
-
+6. **Clear the rehearsal:** `/admin` → **After the rehearsal** → **Clear all votes** → OK. `/results` now says “No votes yet”. Winners, photos and category settings stay.
 ## On the night
 
 - Laptop charged, signed in, `/present` open, green **Live**, full screen (**F**).

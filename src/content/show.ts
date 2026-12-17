@@ -77,7 +77,7 @@ export function buildShow(): Scene[] {
   s.push(divider('wrapped', 'Your 2026 Wrapped', 'numbers', 'lime', { kicker: EVENT.club, title: 'Your 2026|Wrapped', sub: 'We’ve analysed your data. We have… concerns.' }, 12, 'flow'));
   EVENT.stats.forEach((st, i) => s.push({ id: `stat-${st.id}`, kind: 'stat', label: st.unit, act: 'numbers', steps: 0, seconds: 25, palette: st.palette, bg: BGS[i % 3], stat: st }));
 
-  s.push({ id: 'awards', kind: 'divider', label: 'The awards', act: 'act1', steps: 1, seconds: 20, palette: 'violet', bg: 'glow', text: { kicker: '41 awards · nominated by you', title: 'The Awards', sub: 'You nominated. We counted. Don’t come for the messenger.' } });
+  s.push({ id: 'awards', kind: 'divider', label: 'The awards', act: 'act1', steps: 1, seconds: 20, palette: 'violet', bg: 'glow', text: { kicker: `${AWARDS.length} awards · nominated by you`, title: 'The Awards', sub: 'You nominated. We counted. Don’t come for the messenger.' } });
   byAct('act1').forEach((a, i) => s.push(awardScene(a, i)));
 
   s.push({

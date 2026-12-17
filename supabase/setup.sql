@@ -228,6 +228,11 @@ do $$ begin
   create policy "admins delete photos" on storage.objects for delete to authenticated using (bucket_id = 'photos' and public.is_admin());
 exception when undefined_table or invalid_schema_name then null; end $$;
 
+do $$ begin
+  alter publication supabase_realtime add table public.people;
+exception when duplicate_object then null;
+end $$;
+
 -- ===== 20261217000000_award_results.sql
 -- Winners and nominees entered in /admin. They override src/content/results.json.
 create table if not exists public.award_results (
@@ -247,6 +252,24 @@ drop policy if exists "admins edit results" on public.award_results;
 create policy "admins edit results" on public.award_results for update to authenticated using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "admins clear results" on public.award_results;
 create policy "admins clear results" on public.award_results for delete to authenticated using (public.is_admin());
+
+-- ===== 20261218000000_award_categories.sql
+-- Editable award categories. One row stores the complete ordered category list.
+create table if not exists public.award_category_config (
+  id text primary key default 'main',
+  categories jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.award_category_config enable row level security;
+drop policy if exists "category config is public" on public.award_category_config;
+create policy "category config is public" on public.award_category_config for select using (true);
+drop policy if exists "admins add category config" on public.award_category_config;
+create policy "admins add category config" on public.award_category_config for insert to authenticated with check (public.is_admin());
+drop policy if exists "admins edit category config" on public.award_category_config;
+create policy "admins edit category config" on public.award_category_config for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "admins clear category config" on public.award_category_config;
+create policy "admins clear category config" on public.award_category_config for delete to authenticated using (public.is_admin());
 
 -- ===== presenter emails: replace with yours, then run
 insert into public.admins (email) values ('you@example.com') on conflict do nothing;

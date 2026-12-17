@@ -19,7 +19,7 @@ export default function Hall() {
   return (
     <main className="cards">
       <header className="cards-top"><span className="mark"><i />{EVENT.brand}</span></header>
-      <h1 className="hall-h">{EVENT.edition}: Hall of Fame</h1>
+      <h1 className="hall-h">2026 Wrapped: Kitante Edition</h1>
       <p className="soft">{AWARDS.length} awards, nominated by the club. Find your card and download it.</p>
       <label className="search"><span className="sr">Search by name or award</span><input type="search" placeholder="Search by name or award" value={q} onChange={e => setQ(e.target.value)} /></label>
       <ul className="hall-grid">

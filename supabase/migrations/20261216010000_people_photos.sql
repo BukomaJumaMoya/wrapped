@@ -33,6 +33,11 @@ do $$ begin
 exception when undefined_table or invalid_schema_name then null; end $$;
 
 do $$ begin
+  alter publication supabase_realtime add table public.people;
+exception when duplicate_object then null;
+end $$;
+
+do $$ begin
   drop policy if exists "admins read photos" on storage.objects;
   create policy "admins read photos" on storage.objects for select to authenticated using (bucket_id = 'photos' and public.is_admin());
   drop policy if exists "admins upload photos" on storage.objects;

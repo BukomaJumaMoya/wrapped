@@ -5,6 +5,7 @@ import { overrideCount, RESULTS } from '../content/results';
 import { SHOW } from '../content/show';
 import { backend, publicUrl, type Results } from '../lib/backend';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { CategoryEditor } from './CategoryEditor';
 import { PhotoManager } from './PhotoManager';
 import { ResultsEditor } from './ResultsEditor';
 import './admin.css';
@@ -42,8 +43,12 @@ export default function Admin() {
 
   const reset = async () => {
     if (!confirm('Clear every vote, word and wish? Do this after your rehearsal, not during the event.')) return;
-    try { await backend.resetAll(); setMsg('All votes, words and wishes cleared. Winners and photos are kept.'); }
-    catch (e) { setMsg(`Could not clear: ${(e as Error).message}`); }
+    try {
+      await backend.resetAll();
+      setMsg('All votes, words and wishes cleared. Winners and photos are kept.');
+    } catch (error) {
+      setMsg(error instanceof Error ? `Could not clear: ${error.message}` : 'Could not clear votes.');
+    }
   };
 
   const counts = SHOW.reduce<Record<string, number>>((m, s) => (s.poll ? ((m[s.poll.kind] = (m[s.poll.kind] || 0) + 1), m) : m), {});
@@ -82,6 +87,8 @@ export default function Admin() {
         <p>{counts.choice ?? 0} phone votes, {counts.words ?? 0} word cloud and {counts.wishes ?? 0} wish wall open and close on their own as you move through the show. Phones join at <b>{publicUrl()}</b>.</p>
         <p>Winners and nominees: {overrideCount() ? `${overrideCount()} awards saved in this panel.` : RESULTS.generatedAt ? `from the form import (${RESULTS.responses} responses).` : 'not entered yet. Use Winners & nominees below.'}</p>
       </section>
+
+      {ready && <CategoryEditor />}
 
       {ready && <ResultsEditor />}
 

@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useMemo, useState } from 'react';
-import { AWARDS, type Award } from '../content/awards';
+import type { Award } from '../content/awards';
 import { EVENT } from '../content/event';
 import { initials, resultFor } from '../content/results';
 import { usePhotos } from '../content/photos';
@@ -42,7 +42,7 @@ export const AwardCard = forwardRef<HTMLDivElement, Props>(function AwardCard({ 
   const photo = photoFor(r.winner) ?? r.photo;
   const pal = PALETTES[award.palette];
   const { w, h } = CARD_SIZE[format];
-  const no = AWARDS.findIndex(a => a.id === award.id) + 1;
+
   const seed = hash(award.id);
   const mode = MODES[seed % MODES.length];
   const [art, setArt] = useState<string | null | undefined>(undefined);
@@ -62,7 +62,6 @@ export const AwardCard = forwardRef<HTMLDivElement, Props>(function AwardCard({ 
     return () => { done = true; };
   }, [art, onReady, photo, loaded]);
 
-  const sigs = EVENT.signatories;
   const style = useMemo(() => ({ width: w, height: h, ['--c-tc' as string]: pal.text, ['--c-solid' as string]: pal.solid }), [w, h, pal]);
 
   return (
@@ -70,20 +69,15 @@ export const AwardCard = forwardRef<HTMLDivElement, Props>(function AwardCard({ 
       <div className="card-art" style={art ? { backgroundImage: `url(${art})` } : { background: cssFallback(award.palette) }} />
       <div className="card-shade" />
       <div className="card-in">
-        <header className="card-top">
-          <span className="card-mark"><i />{EVENT.brand}</span>
-          <span className="card-no">No. {String(no).padStart(2, '0')} / {AWARDS.length}</span>
-        </header>
 
         {photo && (
           <div className="card-hero">
             <img src={photo} alt={r.winner} crossOrigin={photo.startsWith('http') ? 'anonymous' : undefined} />
-            <span className="card-sticker">#{String(no).padStart(2, '0')}</span>
           </div>
         )}
 
         <div className="card-body">
-          <p className="card-kick">{EVENT.edition} · Hall of Fame</p>
+          <p className="card-kick">2026 Wrapped: Kitante Edition</p>
           <h1 className="card-title" style={{ fontSize: titleSize(award.title, format, !!photo) }}>{award.title}</h1>
           <div className="card-rule" />
           <p className="card-to">Awarded to</p>
@@ -93,11 +87,6 @@ export const AwardCard = forwardRef<HTMLDivElement, Props>(function AwardCard({ 
         </div>
 
         <footer className="card-foot">
-          {sigs.length > 0 && (
-            <div className="card-sigs">
-              {sigs.map((s, i) => <div key={i}><span className="line" /><b>{s.name}</b><span>{s.role}</span></div>)}
-            </div>
-          )}
           <div className="card-meta"><span>{EVENT.club}</span><span>{EVENT.date} · {EVENT.hashtag}</span></div>
         </footer>
       </div>

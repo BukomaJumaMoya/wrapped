@@ -73,7 +73,7 @@ export default function CardPage() {
   const { w, h } = CARD_SIZE[fmt];
   return (
     <main className="cards">
-      <header className="cards-top"><Link to="/hall" className="mark"><i />{EVENT.brand} · Hall of Fame</Link></header>
+      <header className="cards-top"><Link to="/hall" className="mark"><i />2026 Wrapped: Kitante Edition</Link></header>
       <div className="card-page">
         <div className="card-preview" ref={wrap}>
           <motion.div key={fmt} style={{ width: w * scale, height: h * scale }} initial={{ opacity: 0, y: 30, rotate: -2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}>

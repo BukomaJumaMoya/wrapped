@@ -12,11 +12,11 @@
   --solid: #b9a4ff;
   --display: 'Archivo Variable', 'Archivo', 'Arial Black', Impact, sans-serif;
   --body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --h1: min(9.5vw, 14vh);
-  --h2: min(6.2vw, 9.5vh);
-  --h3: min(4vw, 6.2vh);
-  --p: max(16px, min(2.1vw, 3.3vh));
-  --k: max(14px, min(1.6vw, 2.6vh));
+  --h1: min(9.5vw, 14vh, 200px);
+  --h2: min(6.2vw, 9.5vh, 120px);
+  --h3: min(4vw, 6.2vh, 80px);
+  --p: max(16px, min(2.1vw, 3.3vh, 42px));
+  --k: max(14px, min(1.6vw, 2.6vh, 32px));
   --ease: cubic-bezier(.16, 1, .3, 1);
 }
 @media (orientation: portrait) {

@@ -1,5 +1,5 @@
 /**
- * The 41 award categories from the nomination form, in show order.
+ * Built-in award categories from the nomination form, in show order.
  *
  * `formTitle` must match the Google Form question title exactly: the importer uses it
  * to map spreadsheet columns to awards.
@@ -36,7 +36,7 @@ export interface Award {
   pack?: boolean;
 }
 
-export const AWARDS: Award[] = [
+export const DEFAULT_AWARDS: Award[] = [
   // ---------------- Act 1 ----------------
   { id: 'main-character', formTitle: 'The Main Character Award', title: 'The Main Character Award', blurb: 'The most unforgettable personality of the year.', line: 'We weren’t watching them. We were the supporting cast.', citation: 'For being the main character of 2026.', format: 'headline', act: 'act1', palette: 'rose', predict: true },
   { id: 'late-but-worth', formTitle: 'Most Likely to Be Late but Worth the Wait', title: 'Late but Worth the Wait', blurb: 'Makes a memorable entrance every time.', line: 'Their “I’m almost there” comes with a 45-minute warranty.', citation: 'For arriving fashionably late, and making it worth the wait.', format: 'reveal', act: 'act1', palette: 'ocean' },
@@ -86,6 +86,13 @@ export const AWARDS: Award[] = [
   { id: 'legacy', formTitle: 'The Legacy Award', title: 'The Legacy Award', blurb: 'Made a lasting impact on the club.', line: 'Some people pass through. Some leave a mark.', citation: 'For leaving a mark on Kitante that will outlast 2026.', format: 'reveal', act: 'finale', palette: 'violet' },
   { id: 'heart', formTitle: 'The Heart of the Club', title: 'The Heart of the Club', blurb: 'Makes members feel welcomed, valued and included.', line: 'The one who made Kitante feel like home.', citation: 'For making every member feel welcomed, valued and included.', format: 'headline', act: 'finale', palette: 'gold', predict: true, pack: true }
 ];
+
+/** Runtime categories; defaults remain the source for fresh installs and scripts. */
+export let AWARDS: Award[] = DEFAULT_AWARDS;
+
+export function setAwards(awards: Award[] | null) {
+  AWARDS = awards ?? DEFAULT_AWARDS;
+}
 
 export const awardById = (id: string) => AWARDS.find(a => a.id === id);
 

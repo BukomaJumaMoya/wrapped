@@ -1,4 +1,5 @@
 import type { PollKind } from '../../content/show';
+import type { Award } from '../../content/awards';
 import type { AwardResult } from '../../content/results';
 
 /** What phones need to know about the open vote. */
@@ -58,10 +59,16 @@ export interface Backend {
   awardResults(): Promise<Record<string, AwardResult>>;
   /** Replaces all saved winners/nominees with this set. Admin only. */
   saveAwardResults(all: Record<string, AwardResult>): Promise<void>;
+  /** null means no saved configuration exists, so the app should use built-in defaults. */
+  awardCategories(): Promise<Award[] | null>;
+  /** Replaces the complete ordered category list. Admin only. */
+  saveAwardCategories(all: Award[]): Promise<void>;
 
   // ---- people photos
   /** slug → photo URL for everyone with an uploaded photo. */
   photos(): Promise<Record<string, string>>;
+  /** Optional live photo updates for open presenter, phone and card tabs. */
+  onPhotos?(cb: (photos: Record<string, string>) => void): () => void;
   /** Upload a square JPEG for a person and return its URL. Presenter/admin only. */
   uploadPhoto(slug: string, name: string, jpeg: Blob): Promise<string>;
   removePhoto(slug: string): Promise<void>;

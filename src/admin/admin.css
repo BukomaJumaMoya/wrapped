@@ -36,4 +36,19 @@
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .chk { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
 .savebar { position: sticky; bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #c4b5fd; color: #0b0b10; border-radius: 999px; padding: 8px 8px 8px 20px; margin-top: 16px; font-weight: 700; }
+.category-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.category-item { background: #0b0b10; border: 1px solid rgba(255, 255, 255, .08); border-radius: 14px; overflow: hidden; }
+.category-summary { display: flex; align-items: center; gap: 8px; padding: 8px; }
+.category-toggle { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; border: 0; background: transparent; color: #fff; text-align: left; cursor: pointer; padding: 6px 8px; }
+.category-toggle small { opacity: .6; text-transform: capitalize; }
+.category-actions { display: flex; align-items: center; gap: 6px; }
+.icon-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: #141418; color: #fff; cursor: pointer; font-size: 18px; }
+.icon-btn:disabled { opacity: .35; cursor: default; }
+.category-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.category-fields label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+.category-fields input, .category-fields textarea, .category-fields select { width: 100%; box-sizing: border-box; }
+.category-fields textarea { min-height: 68px; resize: vertical; font: 500 15px/1.4 var(--body); padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .22); background: #141418; color: #fff; }
+.category-fields select { font: 500 15px var(--body); padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .22); background: #141418; color: #fff; }
+.category-fields .chk { grid-column: span 1; flex-direction: row; align-items: center; }
+@media (max-width: 640px) { .category-summary { align-items: flex-start; } .category-actions { flex-wrap: wrap; justify-content: flex-end; } .category-fields { grid-template-columns: minmax(0, 1fr); } }
 .boot { position: fixed; inset: 0; background: #09090b; }

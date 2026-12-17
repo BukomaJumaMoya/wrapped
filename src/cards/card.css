@@ -10,9 +10,7 @@
 .card-post .card-in { padding: 64px; }
 
 .card-top { display: flex; justify-content: space-between; align-items: center; }
-.card-mark, .card-no { display: inline-flex; align-items: center; gap: 14px; background: rgba(9, 9, 11, .62); border-radius: 999px; padding: 14px 24px; font: 700 28px/1 var(--body); color: #fff; }
 .card-mark i { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #fff 0 18%, #A3E635 19% 34%, #38BDF8 35% 52%, #A855F7 53% 72%, transparent 73%); }
-.card-no { font-variant-numeric: tabular-nums; }
 
 .card-body { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 22px; padding-bottom: 64px; }
 .card-post .card-body { gap: 16px; padding-bottom: 44px; }
@@ -32,21 +30,14 @@
 
 .card-foot { display: flex; flex-direction: column; gap: 34px; }
 .card-post .card-foot { gap: 24px; }
-.card-sigs { display: flex; gap: 60px; }
-.card-sigs > div { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-.card-sigs .line { height: 2px; background: rgba(255, 255, 255, .6); margin-bottom: 10px; }
-.card-sigs b { font: 700 28px/1.1 var(--body); color: #fff; }
-.card-sigs span:not(.line) { font: 500 24px/1.1 var(--body); color: #fff; opacity: .75; }
 .card-meta { display: flex; justify-content: space-between; gap: 24px; font: 700 26px/1.2 var(--body); color: #fff; opacity: .9; }
 
 /* Photo-led layout: the winner's face is the hero, framed like a trading card. */
 .card.has-photo.card-story .card-shade { background: linear-gradient(180deg, rgba(9,9,11,.1) 0%, rgba(9,9,11,.3) 40%, rgba(9,9,11,.9) 54%, rgba(9,9,11,.94) 82%, rgba(9,9,11,.65) 100%); }
 .card.has-photo.card-post .card-shade { background: linear-gradient(180deg, rgba(9,9,11,.1) 0%, rgba(9,9,11,.3) 36%, rgba(9,9,11,.9) 50%, rgba(9,9,11,.94) 84%, rgba(9,9,11,.65) 100%); }
-.card-hero { position: relative; align-self: center; flex: none; width: 800px; height: 800px; margin-top: 50px; border-radius: 44px; overflow: hidden; border: 10px solid var(--c-solid); box-shadow: 0 50px 140px rgba(0, 0, 0, .6), 0 0 0 2px rgba(255, 255, 255, .2); transform: rotate(-2.5deg); background: #0b0b10; }
-.card-post .card-hero { width: 420px; height: 420px; margin-top: 28px; border-radius: 30px; border-width: 8px; }
+.card-hero { position: relative; align-self: center; flex: none; width: 880px; height: 880px; margin-top: 36px; border-radius: 44px; overflow: hidden; border: 10px solid var(--c-solid); box-shadow: 0 50px 140px rgba(0, 0, 0, .6), 0 0 0 2px rgba(255, 255, 255, .2); transform: rotate(-1.5deg); background: #0b0b10; }
+.card-post .card-hero { width: 520px; height: 520px; margin-top: 22px; border-radius: 30px; border-width: 8px; }
 .card-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.card-sticker { position: absolute; right: 26px; bottom: 26px; background: var(--c-solid); color: #0b0b10; font: 900 46px/1 var(--display); font-stretch: 125%; padding: 12px 26px; border-radius: 999px; transform: rotate(4deg); }
-.card-post .card-sticker { font-size: 32px; right: 18px; bottom: 18px; padding: 8px 18px; }
 .card.has-photo .card-body { gap: 16px; padding-bottom: 40px; }
 .card.has-photo.card-post .card-body { gap: 12px; padding-bottom: 30px; }
 .card.has-photo .card-rule { margin: 6px 0 2px; }

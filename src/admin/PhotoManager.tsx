@@ -39,7 +39,10 @@ export function PhotoManager() {
               <div className="pface">{url ? <img src={url} alt={n} /> : <span>{initials(n)}</span>}</div>
               <span className="pname">{n}{local && <small>from photos folder</small>}</span>
               <button className="pill-btn ghost" onClick={() => pick(n)}>{url ? 'Replace' : 'Add photo'}</button>
-              {url && !local && <button className="pill-btn ghost" onClick={async () => { await backend.removePhoto(slugify(n)); await refresh('photos'); }}>Remove</button>}
+              {url && !local && <button className="pill-btn ghost" onClick={async () => {
+                try { await backend.removePhoto(slugify(n)); await refresh('photos'); setMsg(`Removed ${n}’s photo.`); }
+                catch (error) { setMsg(error instanceof Error ? error.message : 'Could not remove photo.'); }
+              }}>Remove</button>}
             </li>
           );
         })}

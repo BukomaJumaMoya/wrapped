@@ -1,6 +1,6 @@
 import { createContext, Fragment, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { backend } from '../lib/backend';
-import { AWARDS } from './awards';
+import { AWARDS, setAwards } from './awards';
 import { applyOverrides, isPlaceholder, resultFor } from './results';
 import { rebuildShow } from './show';
 
@@ -42,10 +42,12 @@ export function PhotosProvider({ children }: { children: ReactNode }) {
   const [version, setVersion] = useState(0);
   const refresh = useCallback(async (what: 'all' | 'photos' = 'all') => {
     if (what === 'photos') { setRemote(await backend.photos().catch(() => ({}))); return; }
-    const [photos, results] = await Promise.all([
+    const [photos, categories, results] = await Promise.all([
       backend.photos().catch(() => ({} as Record<string, string>)),
+      backend.awardCategories().catch(() => null),
       backend.awardResults().catch(() => ({}))
     ]);
+    setAwards(categories);
     applyOverrides(results);
     rebuildShow();
     setRemote(photos);
@@ -56,12 +58,18 @@ export function PhotosProvider({ children }: { children: ReactNode }) {
     refresh();
     // Never hold the app hostage to a slow network: render with defaults after 6 s.
     const t = window.setTimeout(() => setLoaded(true), 6000);
-    return () => clearTimeout(t);
+    const unsubPhotos = backend.onPhotos?.(setRemote);
+    return () => { clearTimeout(t); unsubPhotos?.(); };
   }, [refresh]);
   const photoFor = useCallback((name: string | null | undefined) => {
     if (!name) return null;
-    const s = slugify(name.split(/\s*&\s*/)[0]);
-    return remote[s] ?? LOCAL_PHOTOS[s] ?? null;
+    const full = slugify(name);
+    if (remote[full] || LOCAL_PHOTOS[full]) return remote[full] ?? LOCAL_PHOTOS[full];
+    for (const part of name.split(/\s*&\s*/)) {
+      const s = slugify(part);
+      if (remote[s] || LOCAL_PHOTOS[s]) return remote[s] ?? LOCAL_PHOTOS[s];
+    }
+    return null;
   }, [remote]);
   if (!loaded) return <div className="boot" aria-label="Loading" />;
   return <DataCtx.Provider value={{ photoFor, loaded, refresh }}><Fragment key={version}>{children}</Fragment></DataCtx.Provider>;
