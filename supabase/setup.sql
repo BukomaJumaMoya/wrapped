@@ -271,5 +271,21 @@ create policy "admins edit category config" on public.award_category_config for 
 drop policy if exists "admins clear category config" on public.award_category_config;
 create policy "admins clear category config" on public.award_category_config for delete to authenticated using (public.is_admin());
 
+create or replace function public.save_award_categories(p_categories jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  if p_categories is null or jsonb_typeof(p_categories) <> 'array' then
+    raise exception 'categories must be a JSON array';
+  end;
+  insert into public.award_category_config (id, categories, updated_at)
+  values ('main', p_categories, now())
+  on conflict (id) do update
+    set categories = excluded.categories,
+        updated_at = excluded.updated_at;
+end $$;
+
+grant execute on function public.save_award_categories(jsonb) to authenticated;
+
 -- ===== presenter emails: replace with yours, then run
 insert into public.admins (email) values ('you@example.com') on conflict do nothing;

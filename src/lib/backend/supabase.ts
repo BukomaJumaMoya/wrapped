@@ -128,7 +128,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
       return data ? data.categories as Award[] : null;
     },
     async saveAwardCategories(all) {
-      const { error } = await sb.from('award_category_config').upsert({ id: 'main', categories: all, updated_at: new Date().toISOString() });
+      const { error } = await sb.rpc('save_award_categories', { p_categories: all });
       if (error) throw error;
     },
     async photos() {
