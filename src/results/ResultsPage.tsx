@@ -55,7 +55,7 @@ export default function ResultsPage() {
                 <div className="rwords">{(r?.words ?? []).slice(0, 30).map(w => <span key={w.w} style={{ fontSize: `${16 + Math.min(26, w.n * 4)}px` }}>{w.w}<small> {w.n}</small></span>)}</div>
               )}
               {p.kind === 'wishes' && <ul className="rwishes">{(r?.wishes ?? []).slice().reverse().map(w => <li key={w.id}>{w.body}</li>)}</ul>}
-              <p className="soft small">{p.kind === 'choice' ? `${r?.total ?? 0} votes` : `${r?.submissions ?? 0} ${p.kind === 'words' ? 'words' : 'wishes'}`}</p>
+              <p className="soft small">{(() => { const c = p.kind === 'choice' ? r?.total ?? 0 : r?.submissions ?? 0; const [one, many] = p.kind === 'choice' ? ['vote', 'votes'] : p.kind === 'words' ? ['word', 'words'] : ['wish', 'wishes']; return `${c} ${c === 1 ? one : many}`; })()}</p>
             </section>
           );
         })}

@@ -21,6 +21,7 @@ export interface SceneProps {
 }
 
 const ease = [0.16, 1, 0.3, 1] as const;
+const n = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 const awardNo = (id: string) => String(AWARDS.findIndex(a => a.id === id) + 1).padStart(2, '0');
 
 /** Run `fn` once each time `step` reaches `at` (going forward). */
@@ -195,7 +196,7 @@ function Headline({ scene, step, live, results }: SceneProps) {
               </motion.li>
             ))}
           </ol>
-          {called !== null && <Rise className="called" delay={1}>{`${called}% of you called it (${results!.total} predictions).`}</Rise>}
+          {called !== null && <Rise className="called" delay={1}>{`${called}% of you called it (${n(results!.total, 'prediction')}).`}</Rise>}
         </div>
       </div>
       {a.pack && step >= 3 && (
@@ -216,12 +217,14 @@ function Headline({ scene, step, live, results }: SceneProps) {
   );
 }
 
-function FlipCard({ flipped, name, photo, label, front = 'Tap to reveal' }: { flipped: boolean; name: string; photo?: string | null; label: string; front?: string }) {
+const nameScale = (n: string) => (n.length > 30 ? 0.55 : n.length > 22 ? 0.66 : n.length > 15 ? 0.8 : 0.95);
+
+function FlipCard({ flipped, name, photo, label, front = 'Tap to reveal', tie = false }: { flipped: boolean; name: string; photo?: string | null; label: string; front?: string; tie?: boolean }) {
   return (
     <div className="flip">
       <motion.div className="fi" animate={{ rotateY: flipped ? 180 : 0, scale: flipped ? [1, 1.06, 1] : 1 }} transition={{ duration: 1.1, ease: [0.2, 0.9, 0.2, 1] }}>
         <div className="ff holo-foil"><span className="qm">?</span><span className="ft">{front}</span></div>
-        <div className="fb"><Avatar name={name} photo={photo} /><span className="wl">{label}</span><b className="wn">{name}</b></div>
+        <div className="fb">{tie ? <div className="av tie"><span>TIE</span></div> : <Avatar name={name} photo={photo} />}<span className="wl">{label}</span><b className="wn" style={{ fontSize: `calc(var(--h3) * ${nameScale(name)})` }}>{name}</b></div>
       </motion.div>
     </div>
   );
@@ -253,12 +256,14 @@ function LiveAward({ scene, step, live, results }: SceneProps) {
   const opts = scene.poll!.options;
   const celebrate = useCelebrate();
   useOnStep(step, 1, () => celebrate(2, 600));
-  let winner = resultFor(a.id).winner, summary = '';
+  const form = resultFor(a.id);
+  let winner = form.winner, summary = '', tie = false;
   if (live && results && results.total > 0) {
     const top = Math.max(...opts.map(o => results.counts[o] ?? 0));
     const best = opts.filter(o => (results.counts[o] ?? 0) === top);
+    tie = best.length > 1;
     winner = best.join(' & ');
-    summary = best.length > 1 ? `It’s a tie! ${results.total} votes.` : `${Math.round((top * 100) / results.total)}% of ${results.total} votes.`;
+    summary = tie ? `It’s a tie! ${n(results.total, 'vote')}. Make some noise for your favourite.` : `${Math.round((top * 100) / results.total)}% of ${n(results.total, 'vote')}.`;
   }
   return (
     <div className="two">
@@ -270,7 +275,7 @@ function LiveAward({ scene, step, live, results }: SceneProps) {
           <Rise className="p q" delay={0.6}>{summary || a.line}</Rise>
         )}
       </div>
-      <FlipCard flipped={step >= 1} name={winner} photo={resultFor(a.id).photo} label="People’s Choice" front="The room decides" />
+      <FlipCard flipped={step >= 1} name={winner} photo={winner === form.winner ? form.photo : null} tie={tie} label={tie ? 'People’s Choice · tie' : 'People’s Choice'} front="The room decides" />
     </div>
   );
 }
@@ -306,6 +311,9 @@ function Hall({ scene, step }: SceneProps) {
 const CLOUD = ['#FF2D95', '#A3E635', '#38BDF8', '#FBBF24', '#c4b5fd', '#f6f3ee'];
 const hash = (t: string) => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
+/** "CHAOS" or "chaos" both show as "Chaos"; mixed case is kept as typed. */
+const niceWord = (w: string) => (w === w.toUpperCase() || w === w.toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w);
+
 function Words({ results }: SceneProps) {
   const words = results?.words ?? [];
   const max = Math.max(1, ...words.map(w => w.n));
@@ -318,12 +326,12 @@ function Words({ results }: SceneProps) {
           {words.slice(0, 45).map((w, i) => (
             <motion.span key={w.w.toLowerCase()} layout initial={{ opacity: 0, scale: 0.2 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 180, damping: 14 }}
               style={{ color: CLOUD[hash(w.w.toLowerCase()) % CLOUD.length], fontSize: `calc(var(--h2) * ${(0.38 + 0.62 * Math.sqrt(w.n / max)).toFixed(2)})`, order: i }}>
-              {w.w}
+              {niceWord(w.w)}
             </motion.span>
           ))}
         </AnimatePresence>
       </div>
-      <p className="kick">{results?.submissions ?? 0} words so far</p>
+      <p className="kick">{n(results?.submissions ?? 0, 'word')} so far</p>
     </>
   );
 }
@@ -345,7 +353,7 @@ function Wishes({ results }: SceneProps) {
           ))}
         </AnimatePresence>
       </div>
-      <p className="kick">{results?.submissions ?? 0} wishes loaded · click a wish to hide it</p>
+      <p className="kick">{n(results?.submissions ?? 0, 'wish', 'wishes')} loaded · click a wish to hide it</p>
     </>
   );
 }
@@ -384,7 +392,7 @@ function Closing({ live }: SceneProps) {
       <Kinetic text={`2026: ${EVENT.showName}.`} className="d h2 ink" delay={0.1} />
       <Kinetic text="2027: Loading…" className="d h2" delay={0.5} />
       <div className="load"><motion.i initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ delay: 1.6, duration: 1.8, ease }} /></div>
-      <Rise className="p" delay={1.9}>{live && wishes ? `${wishes} wishes loaded. 2027 is ${pct}% ready. ` : ''}Make the rest screenshot-worthy. Good night, Kitante!</Rise>
+      <Rise className="p" delay={1.9}>{live && wishes ? `${n(wishes, 'wish', 'wishes')} loaded. 2027 is ${pct}% ready. ` : ''}Make the rest screenshot-worthy. Good night, Kitante!</Rise>
     </>
   );
 }

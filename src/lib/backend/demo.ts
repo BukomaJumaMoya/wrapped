@@ -6,14 +6,14 @@
 import type { Backend, LivePoll, LiveState, MyAnswers, PollRecord, Results, SubmitStatus } from './types';
 import { emptyResults } from './types';
 
-interface Store {
-  live: LiveState;
-  polls: Record<string, LivePoll & { open: boolean }>;
-  votes: Record<string, Record<string, string>>;
-  subs: Record<string, { id: string; voter: string; body: string; hidden: boolean; at: number }[]>;
-}
+interface Board { live: LiveState; polls: Record<string, LivePoll & { open: boolean }> }
+interface Mine { votes: Record<string, string>; subs: { id: string; poll: string; body: string; at: number }[] }
 
-const KEY = 'kw-demo-store';
+// Each writer owns its own key so tabs never overwrite each other:
+// the presenter owns the board, every phone owns its answers, the admin owns the hidden list.
+const BOARD = 'kw-demo-board';
+const MINE = 'kw-demo-p:';
+const HIDDEN = 'kw-demo-hidden';
 const PHOTOS = 'kw-demo-photos';
 const RESULTS_KEY = 'kw-demo-results';
 const ch = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kw-demo') : null;
@@ -21,16 +21,24 @@ const listeners = new Set<(m: { t: string; [k: string]: unknown }) => void>();
 ch?.addEventListener('message', e => listeners.forEach(l => l(e.data)));
 const post = (m: { t: string; [k: string]: unknown }) => { ch?.postMessage(m); listeners.forEach(l => l(m)); };
 
-function load(): Store {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) || '');
-    if (s && s.live) return s;
-  } catch { /* fresh */ }
-  return { live: { poll: null, sceneLabel: null }, polls: {}, votes: {}, subs: {} };
+// Tabs can read slightly stale localStorage, so every write also travels in the message
+// and each tab keeps the freshest copy in memory.
+const mem = new Map<string, unknown>();
+listeners.add(m => { if (m.t === 'sync' && typeof m.key === 'string') { if (m.v === null) mem.delete(m.key); else mem.set(m.key, m.v); } });
+function read<T>(key: string, fallback: T): T {
+  if (mem.has(key)) return mem.get(key) as T;
+  try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fallback; } catch { return fallback; }
 }
-function save(s: Store) {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode */ }
-  post({ t: 'sync' });
+function write(key: string, v: unknown) {
+  try { if (v === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ }
+  post({ t: 'sync', key, v });
+}
+const board = (): Board => read<Board>(BOARD, { live: { poll: null, sceneLabel: null }, polls: {} });
+const mineOf = (voter: string): Mine => read<Mine>(MINE + voter, { votes: {}, subs: [] });
+function everyone(): [string, Mine][] {
+  const keys = new Set<string>([...mem.keys()].filter(k => k.startsWith(MINE)));
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith(MINE)) keys.add(k); } } catch { /* ignore */ }
+  return [...keys].map(k => [k.slice(MINE.length), read<Mine>(k, { votes: {}, subs: [] })] as [string, Mine]).filter(([, m]) => m.votes);
 }
 
 const voterId = (() => {
@@ -43,17 +51,23 @@ const voterId = (() => {
   return id;
 })();
 
-function results(s: Store, pollId: string): Results {
+function results(pollId: string): Results {
   const r = emptyResults(pollId);
-  for (const c of Object.values(s.votes[pollId] || {})) { r.counts[c] = (r.counts[c] || 0) + 1; r.total++; }
-  const subs = (s.subs[pollId] || []).filter(x => !x.hidden);
-  const m = new Map<string, { w: string; n: number }>();
+  const hidden = new Set(read<string[]>(HIDDEN, []));
+  const subs: { id: string; body: string; at: number }[] = [];
+  for (const [, m] of everyone()) {
+    const c = m.votes[pollId];
+    if (c) { r.counts[c] = (r.counts[c] || 0) + 1; r.total++; }
+    for (const x of m.subs) if (x.poll === pollId && !hidden.has(x.id)) subs.push(x);
+  }
+  subs.sort((a, b) => a.at - b.at);
+  const words = new Map<string, { w: string; n: number }>();
   for (const x of subs) {
     const k = x.body.toLowerCase();
-    if (!m.has(k)) m.set(k, { w: x.body, n: 0 });
-    m.get(k)!.n++;
+    if (!words.has(k)) words.set(k, { w: x.body, n: 0 });
+    words.get(k)!.n++;
   }
-  r.words = [...m.values()].sort((a, b) => b.n - a.n).slice(0, 60);
+  r.words = [...words.values()].sort((a, b) => b.n - a.n).slice(0, 60);
   r.wishes = subs.slice(-40).map(x => ({ id: x.id, body: x.body }));
   r.submissions = subs.length;
   return r;
@@ -72,53 +86,52 @@ export function createDemoBackend(): Backend {
       heartbeat = window.setInterval(beat, 3000);
     },
     onLive(cb) {
-      cb(load().live);
-      const l = (m: { t: string }) => { if (m.t === 'sync') cb(load().live); };
+      cb(board().live);
+      const l = (m: { t: string }) => { if (m.t === 'sync') cb(board().live); };
       listeners.add(l);
       return () => listeners.delete(l);
     },
     async vote(pollId, choice) {
-      const s = load();
-      const p = s.polls[pollId];
+      const p = board().polls[pollId];
       if (!p || !p.open || !p.options.includes(choice)) return false;
-      (s.votes[pollId] ||= {})[voterId] = choice;
-      save(s);
+      const m = mineOf(voterId);
+      m.votes[pollId] = choice;
+      write(MINE + voterId, m);
       return true;
     },
     async submit(pollId, body): Promise<SubmitStatus> {
-      const s = load();
-      const p = s.polls[pollId];
+      const p = board().polls[pollId];
       if (!p || !p.open) return 'closed';
       const text = clean(body, p.kind === 'words' ? 24 : 90);
       if (!text) return 'empty';
-      const list = (s.subs[pollId] ||= []);
-      if (p.kind === 'wishes') s.subs[pollId] = list.filter(x => x.voter !== voterId);
-      else if (list.filter(x => x.voter === voterId).length >= 3) return 'limit';
-      s.subs[pollId].push({ id: Math.random().toString(36).slice(2), voter: voterId, body: text, hidden: false, at: Date.now() });
-      save(s);
+      const m = mineOf(voterId);
+      if (p.kind === 'wishes') m.subs = m.subs.filter(x => x.poll !== pollId);
+      else if (m.subs.filter(x => x.poll === pollId).length >= 3) return 'limit';
+      m.subs.push({ id: Math.random().toString(36).slice(2), poll: pollId, body: text, at: Date.now() });
+      write(MINE + voterId, m);
       return 'ok';
     },
     async myAnswers(pollId): Promise<MyAnswers> {
-      const s = load();
-      return { choice: s.votes[pollId]?.[voterId] ?? null, bodies: (s.subs[pollId] || []).filter(x => x.voter === voterId).map(x => x.body) };
+      const m = mineOf(voterId);
+      return { choice: m.votes[pollId] ?? null, bodies: m.subs.filter(x => x.poll === pollId).map(x => x.body) };
     },
     react(emoji) { post({ t: 'react', emoji }); },
 
     async presenterReady() { return true; },
     async setLive(poll, _sceneId, sceneLabel) {
-      const s = load();
-      for (const p of Object.values(s.polls)) p.open = false;
-      if (poll) s.polls[poll.id] = { ...poll, open: true };
-      s.live = { poll, sceneLabel };
-      save(s);
+      const b = board();
+      for (const p of Object.values(b.polls)) p.open = false;
+      if (poll) b.polls[poll.id] = { ...poll, open: true };
+      b.live = { poll, sceneLabel };
+      write(BOARD, b);
     },
     onResults(pollId, cb) {
-      cb(results(load(), pollId));
-      const l = (m: { t: string }) => { if (m.t === 'sync') cb(results(load(), pollId)); };
+      cb(results(pollId));
+      const l = (m: { t: string }) => { if (m.t === 'sync') cb(results(pollId)); };
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    async fetchResults(pollId) { return results(load(), pollId); },
+    async fetchResults(pollId) { return results(pollId); },
     onAudienceCount(cb) {
       const seen = new Map<string, number>();
       const l = (m: { t: string; voter?: unknown }) => { if (m.t === 'here' && typeof m.voter === 'string') seen.set(m.voter, Date.now()); };
@@ -136,16 +149,18 @@ export function createDemoBackend(): Backend {
       return () => listeners.delete(l);
     },
     async hideSubmission(id) {
-      const s = load();
-      for (const list of Object.values(s.subs)) for (const x of list) if (x.id === id) x.hidden = true;
-      save(s);
+      const h = read<string[]>(HIDDEN, []);
+      if (!h.includes(id)) h.push(id);
+      write(HIDDEN, h);
     },
     async resetAll() {
-      localStorage.removeItem(KEY);
-      save(load());
+      for (const [v] of everyone()) write(MINE + v, null);
+      write(HIDDEN, null);
+      try { localStorage.removeItem('kw-demo-store'); } catch { /* ignore */ }
+      write(BOARD, { live: { poll: null, sceneLabel: null }, polls: {} });
     },
     async listPolls(): Promise<PollRecord[]> {
-      return Object.values(load().polls).map(p => ({ id: p.id, kind: p.kind, question: p.question, options: p.options, awardId: p.awardId, status: p.open ? 'open' : 'closed' }));
+      return Object.values(board().polls).map(p => ({ id: p.id, kind: p.kind, question: p.question, options: p.options, awardId: p.awardId, status: p.open ? 'open' : 'closed' }));
     },
     async awardResults() {
       try { return JSON.parse(localStorage.getItem(RESULTS_KEY) || '{}'); } catch { return {}; }

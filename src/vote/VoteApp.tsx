@@ -46,10 +46,12 @@ export function VoteApp() {
 
   const vote = async (choice: string) => {
     if (!poll) return;
+    const before = mine.choice;
     setMine(m => ({ ...m, choice }));
     buzz();
-    const ok = await backend.vote(poll.id, choice);
-    setNote(ok ? 'Locked in. You can change it until voting closes.' : 'Voting just closed.');
+    const ok = await backend.vote(poll.id, choice).catch(() => false);
+    if (!ok) setMine(m => ({ ...m, choice: before }));
+    setNote(ok ? 'Locked in. You can change it until voting closes.' : navigator.onLine === false ? 'No signal. Try again.' : 'That vote didn’t go through. Voting may have closed.');
   };
 
   const send = async (body: string) => {

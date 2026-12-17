@@ -76,7 +76,8 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
       return ok === true;
     },
     async setLive(poll, sceneId, sceneLabel) {
-      await sb.rpc('set_live', { p_poll: poll, p_scene: sceneId, p_scene_label: sceneLabel });
+      const { error } = await sb.rpc('set_live', { p_poll: poll, p_scene: sceneId, p_scene_label: sceneLabel });
+      if (error) throw error;
     },
     onResults(pollId, cb) {
       let alive = true, timer: number | undefined;
@@ -102,8 +103,8 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
       }).subscribe();
       return () => { sb.removeChannel(ch); };
     },
-    async hideSubmission(id) { await sb.rpc('hide_submission', { p_id: id }); },
-    async resetAll() { await sb.rpc('reset_all'); },
+    async hideSubmission(id) { const { error } = await sb.rpc('hide_submission', { p_id: id }); if (error) throw error; },
+    async resetAll() { const { error } = await sb.rpc('reset_all'); if (error) throw error; },
     async listPolls(): Promise<PollRecord[]> {
       const { data } = await sb.rpc('list_polls');
       return (data as PollRecord[]) ?? [];

@@ -42,8 +42,8 @@ export default function Admin() {
 
   const reset = async () => {
     if (!confirm('Clear every vote, word and wish? Do this after your rehearsal, not during the event.')) return;
-    await backend.resetAll();
-    setMsg('All votes cleared.');
+    try { await backend.resetAll(); setMsg('All votes, words and wishes cleared. Winners and photos are kept.'); }
+    catch (e) { setMsg(`Could not clear: ${(e as Error).message}`); }
   };
 
   const counts = SHOW.reduce<Record<string, number>>((m, s) => (s.poll ? ((m[s.poll.kind] = (m[s.poll.kind] || 0) + 1), m) : m), {});
@@ -93,7 +93,7 @@ export default function Admin() {
           <p>Hide anything that shouldn’t go on the big screen.</p>
           <ul className="wishes">
             {(wishes?.wishes ?? []).slice().reverse().map(w => (
-              <li key={w.id}><span>{w.body}</span><button className="pill-btn ghost" onClick={() => backend.hideSubmission(w.id)}>Hide</button></li>
+              <li key={w.id}><span>{w.body}</span><button className="pill-btn ghost" onClick={() => backend.hideSubmission(w.id).catch(e => setMsg(`Could not hide: ${(e as Error).message}`))}>Hide</button></li>
             ))}
           </ul>
         </section>

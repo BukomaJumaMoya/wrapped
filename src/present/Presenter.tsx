@@ -27,13 +27,21 @@ export default function Presenter() {
   const scene = SHOW[pos.i];
 
   // ---- live voting connection
+  // Keeps checking until this browser is signed in as a presenter, so signing in at /admin
+  // in another tab switches voting on here without a reload.
   useEffect(() => {
-    if (offline) return;
-    backend.presenterReady().then(ok => {
-      setLive(ok);
-      if (!ok) setNote('Live voting is off: sign in at /admin with a presenter email, then reload.');
-    }).catch(() => setNote('Live voting is off: could not reach the server.'));
-  }, [offline]);
+    if (offline || live) return;
+    let alive = true;
+    const check = () => backend.presenterReady().then(ok => {
+      if (!alive) return;
+      if (ok) { setLive(true); setNote(null); }
+      else setNote('Phone voting is OFF on this screen. Sign in at /admin on this laptop first.');
+    }).catch(() => alive && setNote('Phone voting is OFF: can’t reach the server. Check the internet connection.'));
+    check();
+    const iv = window.setInterval(check, 5000);
+    addEventListener('focus', check);
+    return () => { alive = false; clearInterval(iv); removeEventListener('focus', check); };
+  }, [offline, live]);
 
   // ---- navigation
   const usable = useCallback((i: number) => !(SHOW[i].liveOnly && !live), [live]);
@@ -135,7 +143,8 @@ export default function Presenter() {
           <div className="bar">
             <span className="mark"><i />2026 Wrapped</span>
             <div className="tools">
-              {live && <span className="live-dot" title="Live voting connected">Live · {audience}</span>}
+              {live ? <span className="live-dot" title="Live voting connected: number of phones joined">Live · {audience}</span>
+                : !offline && <a className="off-dot" href="/admin" target="_blank" rel="noreferrer" title="Phone voting is off. Sign in at /admin, this screen switches on by itself.">Voting off · Sign in</a>}
               <button className="ib" aria-label="All scenes" onClick={() => setMenu(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
               <button className="ib" aria-label="Full screen" onClick={toggleFullscreen}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
             </div>
