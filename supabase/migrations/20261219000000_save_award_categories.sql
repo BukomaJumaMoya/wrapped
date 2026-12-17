@@ -5,7 +5,7 @@ begin
   if not public.is_admin() then raise exception 'not allowed'; end if;
   if p_categories is null or jsonb_typeof(p_categories) <> 'array' then
     raise exception 'categories must be a JSON array';
-  end;
+  end if;
   insert into public.award_category_config (id, categories, updated_at)
   values ('main', p_categories, now())
   on conflict (id) do update
