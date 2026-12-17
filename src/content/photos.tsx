@@ -44,7 +44,7 @@ export function PhotosProvider({ children }: { children: ReactNode }) {
     if (what === 'photos') { setRemote(await backend.photos().catch(() => ({}))); return; }
     const [photos, categories, results] = await Promise.all([
       backend.photos().catch(() => ({} as Record<string, string>)),
-      backend.awardCategories().catch(() => null),
+      backend.awardCategories(),
       backend.awardResults().catch(() => ({}))
     ]);
     setAwards(categories);

@@ -79,6 +79,7 @@ export function CategoryEditor() {
   };
 
   const save = async () => {
+    if (busy) return;
     const ids = draft.map(a => a.id.trim()).filter(Boolean);
     if (!draft.length) {
       setMsg('Add at least one category, or restore the defaults.');
@@ -96,12 +97,14 @@ export function CategoryEditor() {
     setBusy(true);
     setMsg('');
     try {
-      await backend.saveAwardCategories(draft.map(a => ({ ...a, id: a.id.trim(), title: a.title.trim(), formTitle: a.formTitle.trim() })));
-      setDirty(false);
+      const saved = draft.map(a => ({ ...a, id: a.id.trim(), title: a.title.trim(), formTitle: a.formTitle.trim() }));
+      await backend.saveAwardCategories(saved);
       await refresh('all');
+      setDirty(false);
       setMsg('Categories saved. The show, results, votes and cards have been refreshed.');
     } catch (error) {
-      setMsg(error instanceof Error ? error.message : 'Could not save categories.');
+      setDirty(true);
+      setMsg(error instanceof Error ? `Could not save categories: ${error.message}` : 'Could not save categories.');
     } finally {
       setBusy(false);
     }

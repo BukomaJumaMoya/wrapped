@@ -58,6 +58,7 @@ export function ResultsEditor() {
   };
 
   const save = async () => {
+    if (busy) return;
     setBusy(true);
     try {
       const out: Record<string, AwardResult> = {};
@@ -68,10 +69,12 @@ export function ResultsEditor() {
         out[a.id] = { winner: names[0], nominees: names.map(n => ({ name: n, count: row.counts[n] ?? 0 })), tie: row.tie && (row.counts[names[0]] ?? 0) === (row.counts[names[1]] ?? -1), photo: null };
       }
       await backend.saveAwardResults(out);
-      setDirty(false);
       await refresh('all');
+      setDirty(false);
+      setMsg('Winners and nominees saved. The show and cards have been refreshed.');
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'Could not save.');
+      setDirty(true);
+      setMsg(e instanceof Error ? `Could not save winners: ${e.message}` : 'Could not save winners.');
     } finally { setBusy(false); }
   };
 
