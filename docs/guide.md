@@ -1,60 +1,72 @@
 # How to run 2026 Wrapped
 
-Everything happens on three pages of your site:
+Site: **https://kitante-wrapped.pages.dev**
 
-| Page | On | For |
+| Page | Open it on | For |
 | --- | --- | --- |
-| `/admin` | your laptop or phone | names, photos, moderation |
+| `/admin` | the projector laptop (and your phone) | sign-in, winners, photos, wishes, clearing votes |
 | `/present` | the projector laptop | the show |
-| `/` | members’ phones (from the QR code) | voting and reactions |
+| `/` (the QR code) | members’ phones | voting, words, wishes, reactions |
+| `/results` | anywhere | every live vote, prediction, word and wish |
+| `/hall` | anywhere | all 41 award cards to download |
+
+## The one rule: sign in on the projector laptop
+
+Phone voting only works when the laptop running `/present` is signed in as the presenter.
+
+- Top right of the presenter shows a green **Live · N** (N = phones joined): voting is on.
+- An orange **Voting off · Sign in** badge: voting is off. Click it, sign in, come back. It switches to green by itself within a few seconds, no reload needed.
+
+How to sign in: open `/admin` **in the laptop’s browser**, type `jumamoya184@gmail.com`, click **Email me a sign-in link**, then open that email **on the same laptop** and click the link. The panel says “Signed in as …”. You stay signed in on that browser, so do this once, days before.
+
+Sign-in emails are limited by Supabase’s free email service (a few per hour, and only to your Supabase account’s email). If one doesn’t arrive, wait and try again later; don’t click repeatedly.
 
 ## Before the night
 
-### 1. Sign in as presenter
-Open `/admin`, type your email, click **Email me a sign-in link**, open the link on the same device. (Your email must be in the setup SQL; see [deploy.md](deploy.md).)
+1. **Winners and nominees.** In `/admin` → **Winners & nominees**: Google Sheet of the form → File → Download → CSV → **Import form CSV**. Check every award marked **TIE**, fix spellings, then **Save all**. Phone polls, the show and the cards use these names straight away.
+2. **Photos.** `/admin` → **People & photos** → **Add photo** next to a name → drag and zoom → **Save photo**.
+3. **Cards.** Open `/hall` and spot-check a few cards.
 
-### 2. Put in the winners and nominees
-In **Winners & nominees**:
-- **Fastest:** open the form’s responses in Google Sheets → **File → Download → Comma-separated values (.csv)**. In the panel click **Import form CSV** and pick that file. Every award fills with its top names, most-nominated first. Awards where the top names are level say **TIE**.
-- **Or type them.** Each award has slots:
-  - *Top 3 reveal* awards: **#1 Winner, #2, #3** (the order they’re revealed).
-  - *Card reveal* and *Hall of Fame*: **Winner**, plus up to two runners-up (shown as “Also nominated”).
-  - *Live vote* (People’s Choice): up to **four options**; the room picks the winner on the night.
-- Fix spellings so each person is written exactly the same everywhere. Start typing and the box suggests names already used.
-- Click **Save all**. The show, the polls and the cards update straight away.
+## Rehearsal (about 30 minutes, you + 2 or 3 friends)
 
-Ties: decide them yourself (put your pick first), or move that award to a live vote in `src/content/awards.ts` (`format: 'live'`) and the room decides.
+1. Laptop: sign in (above). Open `/present`. Confirm the green **Live · 0**. Press **F** for full screen.
+2. Friends scan the QR code on the **Grab your phone** scene, **on mobile data** (not the venue Wi-Fi), to prove it works from anywhere. The count goes up: **Live · 3**.
+   Don’t use another tab on the presenter laptop as a “phone”: it shares your sign-in and only counts as one voter. Use real phones (or a private/incognito window).
+3. Click through the whole show with the clicker or → key. Check each live moment:
 
-### 3. Add photos
-In **People & photos** everyone from the winners and nominees is listed.
-1. Click **Add photo** next to a name and choose a picture (a clear face, ideally 1200 px or bigger).
-2. Drag to centre the face in the square, use **Zoom** to fill it, then **Save photo**.
+| Moment | Opens | Closes | What to check |
+| --- | --- | --- | --- |
+| Warm-up poll | Grab your phone scene | next click | bars fill as phones vote |
+| Predict #1 (6 headline awards) | when the award appears | first click (ranks start revealing) | phones show 3 names; screen says “x% of you called it” |
+| 2026 in one word | Crowd break scene | next click | each phone can send 3 words; cloud grows |
+| People’s Choice | when it appears | the click that flips the card | winner (with their photo) on the card; a tie says so and shows both names |
+| 2027 wishes | finale | next click | wishes appear; try **Hide** in `/admin` or click a wish on screen |
 
-The face appears on their award cards (as the big framed picture), on the reveal cards, in the top-3 lists and in the Hall of Fame. Use **Replace** to change it.
-
-### 4. Check the cards
-Open `/hall`: every award card, searchable. Click one to see it full size. **Download PNG** gives a 2160 px image (story 9:16 or post 4:5); **Share** sends it from a phone.
-
-### 5. Rehearse
-1. Open `/present` on the laptop, press **F** for full screen.
-2. Ask two or three friends to scan the QR code on the **Grab your phone** scene.
-3. Click through the whole show once.
-4. Back in `/admin`, **Clear all votes** so the night starts fresh.
+4. Tap an emoji on a phone: it floats up on the screen.
+5. Open `/results` on a phone: everything from the rehearsal is there.
+6. **Clear the rehearsal:** `/admin` → **After the rehearsal** → **Clear all votes** → OK. `/results` now says “No votes yet”. Winners and photos stay.
 
 ## On the night
 
-**Controls on the presenter:** clicker, → or Space for next; ← for back; **F** full screen; **M** jump to any scene; **T** timer (shows if you’re ahead or behind the 34-minute plan; press again to hide); **A** autoplay the Hall of Fame.
+- Laptop charged, signed in, `/present` open, green **Live**, full screen (**F**).
+- Have a phone hotspot ready for the laptop in case the venue internet drops.
+- Keep `/admin` open on your phone to hide wishes.
+- Controls: clicker / → / Space = next, ← = back, **F** full screen, **M** jump to any scene, **T** timer against the 34-minute plan, **A** autoplay the Hall of Fame.
+- Each vote opens on its scene and closes when you click on. A small QR code sits bottom-right while a vote is open, for latecomers.
 
-What happens on its own:
-- Each vote opens when you arrive on its scene and closes when you move on. Phones switch automatically.
-- While a vote is open, a QR code sits in the bottom-right corner for latecomers.
-- Emoji reactions from phones float up the right side of the screen.
-- Live results fill in the bars as people vote; the top-3 reveal says how many people predicted the winner.
+## If something goes wrong
 
-Keep `/admin` open on your phone: under **2027 wishes** you can **Hide** anything that shouldn’t go on the big screen (or click a wish on the projector to hide it).
+| You see | Do this |
+| --- | --- |
+| Orange **Voting off · Sign in** | Sign in at `/admin` on this laptop; it turns green by itself. |
+| Phones say “Can’t connect” | Their signal. Reload the page; mobile data usually beats venue Wi-Fi. |
+| A phone shows an old question | Reload it; phones also catch up on their own within about 8 seconds. |
+| Laptop internet dies | The show still runs; votes pause. Switch to the hotspot and carry on. |
+| No internet at all | Open `/present?offline`: the full show without phone voting. |
+| Rude wish on screen | Click it on the projector, or **Hide** in `/admin`. |
 
 ## After the night
 
-- `/results` shows every vote, prediction, word and wish.
+- `/results` has every vote, word and wish.
 - Share `/hall` in the group chat so everyone can download their card.
-- People’s Choice: enter the room’s winner in **Winners & nominees** (the result is on `/results`) and save, so their card shows it.
+- People’s Choice: type the room’s winner into **Winners & nominees** and **Save all** so their card shows it.
