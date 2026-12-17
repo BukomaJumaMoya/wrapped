@@ -373,7 +373,7 @@ function Photo({ step }: SceneProps) {
       <motion.div className="story" initial={{ opacity: 0, y: 60, rotate: 6 }} animate={{ opacity: 1, y: 0, rotate: -2 }} transition={{ duration: 1.1, ease }}>
         <span>My 2026 Wrapped</span>
         <div><b>{EVENT.club}</b><br /><br /><span>Top genre: Pure chaos</span></div>
-        <b style={{ color: '#fff' }}>No notes.</b>
+        <b style={{ color: '#fff' }}>Wrapped.</b>
       </motion.div>
     </div>
   );
