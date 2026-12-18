@@ -17,14 +17,32 @@ export default function Admin() {
   const [msg, setMsg] = useState('');
   const [who, setWho] = useState<string | null>(null);
   const [ready, setReady] = useState<boolean | null>(null);
+  const [sessionState, setSessionState] = useState<'loading' | 'anonymous' | 'unauthorized' | 'authorized' | 'signed-out'>('loading');
   const [wishes, setWishes] = useState<Results | null>(null);
 
   const refresh = async () => {
     if (sb) {
-      const { data } = await sb.auth.getUser();
-      setWho(data.user && !data.user.is_anonymous ? data.user.email ?? null : null);
+      const { data: sessionData } = await sb.auth.getSession();
+      const user = sessionData.session?.user;
+      if (!user) {
+        setWho(null);
+        setSessionState('signed-out');
+      } else if (user.is_anonymous) {
+        setWho(null);
+        setSessionState('anonymous');
+      } else {
+        setWho(user.email ?? null);
+      }
     }
-    setReady(await backend.presenterReady());
+    const authorized = await backend.presenterReady();
+    setReady(authorized);
+    if (!authorized && sb) {
+      const { data: sessionData } = await sb.auth.getSession();
+      const user = sessionData.session?.user;
+      if (user && !user.is_anonymous) setSessionState('unauthorized');
+    } else if (authorized) {
+      setSessionState('authorized');
+    }
   };
   useEffect(() => {
     refresh();
@@ -64,6 +82,10 @@ export default function Admin() {
           <p>Demo mode: no Supabase keys are set, so votes sync between tabs of this browser. Open the presenter in one tab and the phone page in a few others to rehearse.</p>
         ) : ready ? (
           <p className="ok">Signed in as {who}. This browser can run the presenter with live voting.</p>
+        ) : sessionState === 'anonymous' ? (
+          <p className="msg">This browser has only an anonymous session. Sign out and sign in with the presenter email before editing winners or categories.</p>
+        ) : sessionState === 'unauthorized' ? (
+          <p className="msg">Signed in as {who}, but this email is not in the admins table. Ask the site owner to add it before editing live winners or categories.</p>
         ) : (
           <form onSubmit={signIn}>
             <p>{who ? `Signed in as ${who}, but that email is not in the admins table.` : 'Sign in with a presenter email (listed in the admins table).'}</p>
