@@ -5,6 +5,7 @@ import { hasOverride, isPlaceholder, resultFor, type AwardResult } from '../cont
 import aliasesFile from '../content/aliases.json';
 import { backend } from '../lib/backend';
 import { tallyCsv } from '../lib/nominations';
+import * as XLSX from 'xlsx';
 
 interface Row { names: string[]; counts: Record<string, number>; tie: boolean }
 const ACTS: { id: Act; label: string }[] = [
@@ -22,7 +23,69 @@ function fromResult(a: Award, r: AwardResult): Row {
   return { names: names.slice(0, SLOTS(a)), counts: Object.fromEntries(r.nominees.map(n => [n.name, n.count])), tie: r.tie };
 }
 
-/** Type winners and nominees, or fill them from the Google Form CSV, then save for the whole app. */
+function workbookResults(workbook: XLSX.WorkBook): Record<string, AwardResult> {
+  const out: Record<string, AwardResult> = {};
+  const fullName = workbook.SheetNames.find(name => name.toLowerCase().includes('full ranking'));
+  const fullSheet = fullName ? workbook.Sheets[fullName] : undefined;
+
+  if (fullSheet) {
+    const rows = XLSX.utils.sheet_to_json<(string | number | null)[]>(fullSheet, { header: 1, defval: '' });
+
+    for (let i = 0; i < rows.length; i++) {
+      const categoryTitle = String(rows[i]?.[0] ?? '').trim();
+      if (!categoryTitle) continue;
+      const award = AWARDS.find(a => a.title === categoryTitle || a.formTitle === categoryTitle);
+      if (!award) continue;
+
+      const nominees: { name: string; count: number }[] = [];
+      for (let j = i + 2; j < rows.length; j++) {
+        const row = rows[j];
+        const rank = Number(row?.[0]);
+        const name = String(row?.[1] ?? '').trim();
+        const count = Number(row?.[2]);
+        if (!Number.isFinite(rank) || rank < 1 || !name) break;
+        if (!Number.isFinite(count)) continue;
+        nominees.push({ name, count });
+        if (nominees.length >= SLOTS(award)) break;
+      }
+
+      if (nominees.length) {
+        const tie = nominees.length > 1 && nominees[0].count === nominees[1].count;
+        out[award.id] = { winner: nominees[0].name, nominees, tie, photo: null };
+      }
+    }
+  }
+
+  if (Object.keys(out).length) return out;
+
+  const summaryName = workbook.SheetNames.find(name => name.toLowerCase().includes('summary'));
+  const summarySheet = summaryName ? workbook.Sheets[summaryName] : undefined;
+  if (!summarySheet) return out;
+
+  const rows = XLSX.utils.sheet_to_json<(string | number | null)[]>(summarySheet, { header: 1, defval: '' });
+  for (const row of rows.slice(2)) {
+    const categoryTitle = String(row?.[0] ?? '').trim();
+    const winner = String(row?.[1] ?? '').trim();
+    const winnerVotes = Number(row?.[2]);
+    const runnerUp = String(row?.[3] ?? '').trim();
+    const runnerVotes = Number(row?.[4]);
+    if (!categoryTitle || !winner) continue;
+    const award = AWARDS.find(a => a.title === categoryTitle || a.formTitle === categoryTitle);
+    if (!award) continue;
+
+    const nominees = [{ name: winner, count: Number.isFinite(winnerVotes) ? winnerVotes : 0 }];
+    if (runnerUp) nominees.push({ name: runnerUp, count: Number.isFinite(runnerVotes) ? runnerVotes : 0 });
+    out[award.id] = {
+      winner,
+      nominees,
+      tie: nominees.length > 1 && nominees[0].count === nominees[1].count,
+      photo: null
+    };
+  }
+  return out;
+}
+
+/** Type winners and nominees, or fill them from CSV/XLSX results, then save for the whole app. */
 export function ResultsEditor() {
   const { refresh } = usePhotos();
   const [draft, setDraft] = useState<Record<string, Row>>(() => Object.fromEntries(AWARDS.map(a => [a.id, fromResult(a, resultFor(a.id))])));
@@ -43,6 +106,32 @@ export function ResultsEditor() {
   const set = (id: string, i: number, v: string) => {
     setDraft(d => ({ ...d, [id]: { ...d[id], names: d[id].names.map((n, k) => (k === i ? v : n)) } }));
     setDirty(true);
+  };
+
+  const clear = (award: Award) => {
+    if (!confirm(`Clear the winner and nominees for “${award.title}”?`)) return;
+    setDraft(d => ({ ...d, [award.id]: { names: Array(SLOTS(award)).fill(''), counts: {}, tie: false } }));
+    setDirty(true);
+  };
+
+  const importWorkbook = async (file: File) => {
+    try {
+      const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const imported = workbookResults(workbook);
+      if (!Object.keys(imported).length) {
+        setMsg('No recognised award columns were found in that workbook. Use Summary - Winners or Full Rankings.');
+        return;
+      }
+      setDraft(d => {
+        const next = { ...d };
+        for (const a of AWARDS) if (imported[a.id]) next[a.id] = fromResult(a, imported[a.id]);
+        return next;
+      });
+      setDirty(true);
+      setMsg(`Read ${Object.keys(imported).length} awards from the workbook. Review, then Save all.`);
+    } catch (error) {
+      setMsg(error instanceof Error ? `Could not read workbook: ${error.message}` : 'Could not read workbook.');
+    }
   };
 
   const importCsv = async (file: File) => {
@@ -87,7 +176,7 @@ export function ResultsEditor() {
       <h2>Winners & nominees ({filled} of {AWARDS.length} filled{saved ? `, ${saved} saved` : ''})</h2>
       <p>Type names, or import the form responses to fill everything at once. The show, the polls and the cards all use what you save here. Names must be spelled the same everywhere so photos match.</p>
       <div className="row">
-        <label className="pill-btn ghost file">Import form CSV<input type="file" accept=".csv,text/csv" onChange={e => { const f = e.target.files?.[0]; if (f) importCsv(f); e.target.value = ''; }} /></label>
+        <label className="pill-btn ghost file">Import CSV or XLSX<input type="file" accept=".csv,.xlsx,.xls,text/csv" onChange={e => { const f = e.target.files?.[0]; if (!f) return; if (/\.xlsx?$|\.xls$/i.test(f.name)) void importWorkbook(f); else void importCsv(f); e.target.value = ''; }} /></label>
         <button className="pill-btn" onClick={save} disabled={busy || !dirty}>{busy ? 'Saving…' : dirty ? 'Save all' : 'Saved'}</button>
       </div>
       <div className="row">
@@ -109,6 +198,7 @@ export function ResultsEditor() {
                   <div className="award-name">
                     <b>{a.title}</b>
                     <small>{a.format === 'headline' ? 'Top 3 reveal' : a.format === 'live' ? 'Live vote: the room picks from these' : a.format === 'rapid' ? 'Hall of Fame' : 'Card reveal'}{row.tie ? ' · TIE' : ''}</small>
+                    <button type="button" className="pill-btn ghost clear-award" onClick={() => clear(a)}>Clear winner</button>
                   </div>
                   <div className="slots">
                     {row.names.map((n, i) => (

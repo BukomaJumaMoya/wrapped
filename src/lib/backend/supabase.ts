@@ -131,11 +131,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
       return Object.fromEntries((data ?? []).map(r => [r.award_id as string, { winner: r.winner as string, nominees: (r.nominees as { name: string; count: number }[]) ?? [], tie: !!r.tie, photo: null }]));
     },
     async saveAwardResults(all) {
-      const rows = Object.entries(all).map(([award_id, r]) => ({ award_id, winner: r.winner, nominees: r.nominees, tie: r.tie, updated_at: new Date().toISOString() }));
-      const keep = rows.map(r => r.award_id);
-      if (rows.length) { const { error } = await sb.from('award_results').upsert(rows); if (error) throw error; }
-      const del = sb.from('award_results').delete();
-      const { error } = keep.length ? await del.not('award_id', 'in', `(${keep.map(k => `"${k}"`).join(',')})`) : await del.neq('award_id', '');
+      const { error } = await sb.rpc('save_award_results', { p_results: all });
       if (error) throw error;
     },
     async awardCategories() {

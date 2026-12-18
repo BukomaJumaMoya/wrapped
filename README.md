@@ -14,7 +14,7 @@ All **41 nominated categories** are in the show, timed to about **34 minutes** (
 | --- | --- | --- |
 | `/present` | you, on the projector | the show itself |
 | `/` | members, from the QR code | voting, words, wishes, reactions |
-| `/admin` | you | sign in as presenter, **Award categories** (create, edit, reorder or delete), **Winners & nominees** (type or import the form CSV), **People & photos**, hide wishes, clear rehearsal votes |
+| `/admin` | you | sign in as presenter, **Award categories** (create, edit, reorder or delete), **Winners & nominees** (type or import CSV/XLSX final results), **People & photos**, hide wishes, clear rehearsal votes |
 | `/results` | anyone | every vote, prediction, word cloud and wish from the night |
 | `/hall` and `/card/:id` | winners | their award card, downloadable as a 2160 px PNG |
 

@@ -23,7 +23,7 @@ Sign-in emails are limited by Supabase’s free email service (a few per hour, a
 
 ## Before the night
 
-1. **Winners and nominees.** In `/admin` → **Winners & nominees**: Google Sheet of the form → File → Download → CSV → **Import form CSV**. Check every award marked **TIE**, fix spellings, then **Save all**. Phone polls, the show and the cards use these names straight away.
+1. **Winners and nominees.** In `/admin` → **Winners & nominees**, use **Import CSV or XLSX** for the form CSV or final results workbook. Check every award marked **TIE**, use **Clear winner** to remove an award entry, fix spellings, then **Save all**. Phone polls, the show and the cards use these names straight away.
 2. **Photos.** `/admin` → **People & photos** → **Add photo** next to a name → drag and zoom → **Save photo**.
 3. **Cards.** Open `/hall` and spot-check a few cards.
 
