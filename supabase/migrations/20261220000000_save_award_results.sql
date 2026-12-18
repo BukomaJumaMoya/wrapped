@@ -21,7 +21,7 @@ begin
     winner_name := btrim(award_value ->> 'winner');
     if winner_name is null or winner_name = '' then
       continue;
-    end;
+    end if;
 
     nominee_list := award_value -> 'nominees';
     if nominee_list is null or jsonb_typeof(nominee_list) <> 'array' then
