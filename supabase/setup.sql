@@ -291,6 +291,19 @@ end $$;
 
 grant execute on function public.save_award_results(jsonb) to authenticated;
 
+create table if not exists public.presentation_config (
+  id text primary key default 'main',
+  config jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.presentation_config enable row level security;
+drop policy if exists "presentation config is public" on public.presentation_config;
+create policy "presentation config is public" on public.presentation_config for select using (true);
+drop policy if exists "admins add presentation config" on public.presentation_config;
+create policy "admins add presentation config" on public.presentation_config for insert to authenticated with check (public.is_admin());
+drop policy if exists "admins edit presentation config" on public.presentation_config;
+create policy "admins edit presentation config" on public.presentation_config for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
 -- ===== 20261218000000_award_categories.sql
 -- Editable award categories. One row stores the complete ordered category list.
 create table if not exists public.award_category_config (

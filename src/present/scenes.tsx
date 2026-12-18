@@ -80,10 +80,10 @@ function Title() {
 }
 
 function Rules({ step }: SceneProps) {
-  const lines = ['No reports.', 'No minutes.', 'No notes.'];
+  const lines = EVENT.ruleLines;
   return (
     <>
-      <Rise className="kick">House rules for tonight</Rise>
+      <Rise className="kick">{EVENT.rulesTitle}</Rise>
       <div className="rules">
         {lines.map((l, i) => step > i && <Kinetic key={l} as="h2" className={`d h1${i < 2 ? ' ink' : ''}`} text={l} />)}
       </div>
@@ -99,8 +99,8 @@ function Join({ scene, live, results, audience }: SceneProps) {
         <QR value={url} label="QR code to join the vote" />
       </motion.div>
       <div className="tx">
-        <Rise className="kick">Tonight, you decide things</Rise>
-        <Kinetic text="Grab your|phone" className="d h2 ink" delay={0.1} />
+        <Rise className="kick">{EVENT.joinKick}</Rise>
+        <Kinetic text={EVENT.joinTitle} className="d h2 ink" delay={0.1} />
         <Rise className="url" delay={0.35}>{url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</Rise>
         <motion.p className="joined" key={audience} initial={{ scale: 1.15 }} animate={{ scale: 1 }}>{audience === 1 ? '1 person in' : `${audience} people in`}</motion.p>
         {live && scene.poll && <><p className="kick">{scene.poll.question}</p><VoteBars options={scene.poll.options} results={results} /></>}
@@ -320,7 +320,7 @@ function Words({ results }: SceneProps) {
   return (
     <>
       <Rise className="kick">Crowd break · Send up to {EVENT.words.perPerson} words on your phone</Rise>
-      <Kinetic text="2026 in one word" className="d h2 ink" />
+      <Kinetic text={EVENT.words.title} className="d h2 ink" />
       <div className="cloud">
         <AnimatePresence>
           {words.slice(0, 45).map((w, i) => (
@@ -342,7 +342,7 @@ function Wishes({ results }: SceneProps) {
   return (
     <>
       <Rise className="kick">The finale · Send one wish on your phone</Rise>
-      <Kinetic text="What do you want|from 2027?" className="d h2 ink" />
+      <Kinetic text={EVENT.wishes.title} className="d h2 ink" />
       <div className="wall">
         <AnimatePresence>
           {list.map(w => (
@@ -360,12 +360,12 @@ function Wishes({ results }: SceneProps) {
 
 /* ------------------------------------------------------------ closing */
 function Photo({ step }: SceneProps) {
-  const poses = ['Normal. Smile like your parents are watching.', 'Your most dramatic Main Character pose.', 'Everybody shout “No notes!”'];
+  const poses = EVENT.photoPoses;
   return (
     <div className="two">
       <div className="tx">
-        <Rise className="kick">Group photo · winners up front</Rise>
-        <Kinetic text="Share your|Wrapped" className="d h2 ink" />
+        <Rise className="kick">{EVENT.photoKick}</Rise>
+        <Kinetic text={EVENT.photoTitle} className="d h2 ink" />
         <ol className="poses">
           {poses.map((p, i) => step > i && <motion.li key={p} initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease }}><b>{i + 1}</b>{p}</motion.li>)}
         </ol>

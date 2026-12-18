@@ -2,6 +2,7 @@ import { createContext, Fragment, useCallback, useContext, useEffect, useState, 
 import { backend } from '../lib/backend';
 import { AWARDS, setAwards } from './awards';
 import { applyOverrides, isPlaceholder, resultFor } from './results';
+import { setEvent } from './event';
 import { rebuildShow } from './show';
 
 /** "Tessa Nakabiri" → "tessa-nakabiri". Used to match photos to people. */
@@ -42,12 +43,14 @@ export function PhotosProvider({ children }: { children: ReactNode }) {
   const [version, setVersion] = useState(0);
   const refresh = useCallback(async (what: 'all' | 'photos' = 'all') => {
     if (what === 'photos') { setRemote(await backend.photos().catch(() => ({}))); return; }
-    const [photos, categories, results] = await Promise.all([
+    const [photos, categories, results, eventConfig] = await Promise.all([
       backend.photos().catch(() => ({} as Record<string, string>)),
       backend.awardCategories().catch(() => null),
-      backend.awardResults().catch(() => ({}))
+      backend.awardResults().catch(() => ({})),
+      backend.eventConfig().catch(() => null)
     ]);
     setAwards(categories);
+    setEvent(eventConfig);
     applyOverrides(results);
     rebuildShow();
     setRemote(photos);

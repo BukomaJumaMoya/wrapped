@@ -6,6 +6,7 @@ import { SHOW } from '../content/show';
 import { backend, publicUrl, type Results } from '../lib/backend';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { CategoryEditor } from './CategoryEditor';
+import { EventEditor } from './EventEditor';
 import { PhotoManager } from './PhotoManager';
 import { ResultsEditor } from './ResultsEditor';
 import './admin.css';
@@ -109,6 +110,8 @@ export default function Admin() {
         <p>{counts.choice ?? 0} phone votes, {counts.words ?? 0} word cloud and {counts.wishes ?? 0} wish wall open and close on their own as you move through the show. Phones join at <b>{publicUrl()}</b>.</p>
         <p>Winners and nominees: {overrideCount() ? `${overrideCount()} awards saved in this panel.` : RESULTS.generatedAt ? `from the form import (${RESULTS.responses} responses).` : 'not entered yet. Use Winners & nominees below.'}</p>
       </section>
+
+      {ready && <EventEditor />}
 
       {ready && <CategoryEditor />}
 

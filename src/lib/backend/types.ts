@@ -1,6 +1,7 @@
 import type { PollKind } from '../../content/show';
 import type { Award } from '../../content/awards';
 import type { AwardResult } from '../../content/results';
+import type { EventConfig } from '../../content/event';
 
 /** What phones need to know about the open vote. */
 export interface LivePoll {
@@ -63,6 +64,8 @@ export interface Backend {
   awardCategories(): Promise<Award[] | null>;
   /** Replaces the complete ordered category list. Admin only. */
   saveAwardCategories(all: Award[]): Promise<void>;
+  eventConfig(): Promise<EventConfig | null>;
+  saveEventConfig(config: EventConfig): Promise<void>;
 
   // ---- people photos
   /** slug → photo URL for everyone with an uploaded photo. */

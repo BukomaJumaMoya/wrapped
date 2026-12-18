@@ -66,7 +66,7 @@ export function buildShow(): Scene[] {
   const byAct = (act: Act) => AWARDS.filter(a => a.act === act);
   const s: Scene[] = [];
 
-  s.push({ id: 'start', kind: 'intro', label: 'Buckle up', act: 'opening', steps: 0, seconds: 10, palette: 'violet', bg: 'ripple', text: { title: 'Buckle up, Kitante' } });
+  s.push({ id: 'start', kind: 'intro', label: 'Buckle up', act: 'opening', steps: 0, seconds: 10, palette: 'violet', bg: 'ripple', text: { title: EVENT.startTitle } });
   s.push({ id: 'title', kind: 'title', label: 'Title', act: 'opening', steps: 0, seconds: 30, palette: 'rose', bg: 'ripple' });
   s.push({ id: 'rules', kind: 'rules', label: 'House rules', act: 'opening', steps: 3, seconds: 40, palette: 'lime', bg: 'bands' });
   s.push({
@@ -74,10 +74,10 @@ export function buildShow(): Scene[] {
     poll: { id: 'warmup', kind: 'choice', question: EVENT.warmup.question, options: EVENT.warmup.options, openFrom: 0, openUntil: 1 }
   });
 
-  s.push(divider('wrapped', 'Your 2026 Wrapped', 'numbers', 'lime', { kicker: EVENT.club, title: 'Your 2026|Wrapped', sub: 'We’ve analysed your data. We have… concerns.' }, 12, 'flow'));
+  s.push(divider('wrapped', 'Your 2026 Wrapped', 'numbers', 'lime', { kicker: EVENT.club, title: 'Your 2026|Wrapped', sub: EVENT.wrappedSub }, 12, 'flow'));
   EVENT.stats.forEach((st, i) => s.push({ id: `stat-${st.id}`, kind: 'stat', label: st.unit, act: 'numbers', steps: 0, seconds: 25, palette: st.palette, bg: BGS[i % 3], stat: st }));
 
-  s.push({ id: 'awards', kind: 'divider', label: 'The awards', act: 'act1', steps: 1, seconds: 20, palette: 'violet', bg: 'glow', text: { kicker: `${AWARDS.length} awards · nominated by you`, title: 'The Awards', sub: 'You nominated. We counted. Don’t come for the messenger.' } });
+  s.push({ id: 'awards', kind: 'divider', label: 'The awards', act: 'act1', steps: 1, seconds: 20, palette: 'violet', bg: 'glow', text: { kicker: `${AWARDS.length} awards · nominated by you`, title: 'The Awards', sub: EVENT.awardsSub } });
   byAct('act1').forEach((a, i) => s.push(awardScene(a, i)));
 
   s.push({
@@ -85,14 +85,14 @@ export function buildShow(): Scene[] {
     poll: { id: 'words', kind: 'words', question: EVENT.words.question, options: [], openFrom: 0, openUntil: 1 }
   });
 
-  s.push(divider('act2', 'Act two', 'act2', 'rose', { kicker: 'Act two', title: 'Still|unhinged', sub: 'Ten more. Keep the noise up.' }, 10, 'flow'));
+  s.push(divider('act2', 'Act two', 'act2', 'rose', { kicker: 'Act two', title: EVENT.act2Title, sub: EVENT.act2Sub }, 10, 'flow'));
   byAct('act2').forEach((a, i) => s.push(awardScene(a, i + 1)));
 
   const hall = byAct('hall');
   s.push(divider('hall-intro', 'Hall of Fame', 'hall', 'gold', { kicker: `${hall.length} awards · rapid fire`, title: 'Hall of|Fame', sub: 'Every one of these gets a card. Cheer fast.' }, 12, 'glow'));
   s.push({ id: 'hall', kind: 'hall', label: 'Hall of Fame', act: 'hall', steps: Math.max(0, hall.length - 1), seconds: hall.length * FORMAT_SECONDS.rapid, palette: 'gold', bg: 'flow', awards: hall });
 
-  s.push(divider('finale', 'The finale', 'finale', 'violet', { kicker: 'The finale', title: 'Saved the|best for last', sub: 'Four awards. The big ones.' }, 10, 'ripple'));
+  s.push(divider('finale', 'The finale', 'finale', 'violet', { kicker: 'The finale', title: EVENT.finaleTitle, sub: EVENT.finaleSub }, 10, 'ripple'));
   byAct('finale').forEach((a, i) => s.push(awardScene(a, i)));
 
   s.push({
@@ -101,7 +101,7 @@ export function buildShow(): Scene[] {
   });
   s.push({ id: 'photo', kind: 'photo', label: 'Group photo', act: 'closing', steps: 3, seconds: 75, palette: 'rose', bg: 'ripple' });
   s.push({ id: 'closing', kind: 'closing', label: 'Good night', act: 'closing', steps: 0, seconds: 45, palette: 'violet', bg: 'ripple' });
-  return s;
+  return s.filter(scene => !EVENT.hiddenScenes.includes(scene.id));
 }
 
 /** The run of show. Rebuilt after winners/nominees load from the admin panel (poll options use them). */

@@ -7,6 +7,7 @@
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
 import type { Backend, LivePoll, LiveState, MyAnswers, PollRecord, Results, SubmitStatus } from './types';
 import type { Award } from '../../content/awards';
+import type { EventConfig } from '../../content/event';
 import { emptyResults } from './types';
 
 export function createSupabaseBackend(url: string, anonKey: string): Backend & { client: SupabaseClient } {
@@ -160,6 +161,15 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
     },
     async saveAwardCategories(all) {
       const save = await sb.from('award_category_config').upsert({ id: 'main', categories: all, updated_at: new Date().toISOString() });
+      if (save.error) throw new Error(`${save.error.message} (${save.error.code})`);
+    },
+    async eventConfig() {
+      const { data, error } = await sb.from('presentation_config').select('config').eq('id', 'main').maybeSingle();
+      if (error) throw error;
+      return data ? data.config as EventConfig : null;
+    },
+    async saveEventConfig(config) {
+      const save = await sb.from('presentation_config').upsert({ id: 'main', config, updated_at: new Date().toISOString() });
       if (save.error) throw new Error(`${save.error.message} (${save.error.code})`);
     },
     async photos() {

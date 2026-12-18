@@ -18,6 +18,7 @@ const HIDDEN = 'kw-demo-hidden';
 const PHOTOS = 'kw-demo-photos';
 const RESULTS_KEY = 'kw-demo-results';
 const CATEGORIES_KEY = 'kw-demo-categories';
+const EVENT_KEY = 'kw-demo-event';
 const ch = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kw-demo') : null;
 const listeners = new Set<(m: { t: string; [k: string]: unknown }) => void>();
 ch?.addEventListener('message', e => listeners.forEach(l => l(e.data)));
@@ -179,6 +180,16 @@ export function createDemoBackend(): Backend {
     async saveAwardCategories(all) {
       localStorage.setItem(CATEGORIES_KEY, JSON.stringify(all));
       post({ t: 'categories' });
+    },
+    async eventConfig() {
+      try {
+        const saved = localStorage.getItem(EVENT_KEY);
+        return saved === null ? null : JSON.parse(saved);
+      } catch { return null; }
+    },
+    async saveEventConfig(config) {
+      localStorage.setItem(EVENT_KEY, JSON.stringify(config));
+      post({ t: 'event' });
     },
     async photos() {
       try { return JSON.parse(localStorage.getItem(PHOTOS) || '{}'); } catch { return {}; }
