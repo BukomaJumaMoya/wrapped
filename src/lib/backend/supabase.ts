@@ -12,8 +12,22 @@ import { emptyResults } from './types';
 export function createSupabaseBackend(url: string, anonKey: string): Backend & { client: SupabaseClient } {
   const sb = createClient(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true }, realtime: { params: { eventsPerSecond: 20 } } });
 
-  let reactions: RealtimeChannel | null = null;
-  const reactionsChannel = () => (reactions ||= sb.channel('reactions', { config: { broadcast: { self: false } } }).subscribe());
+  let reactionsReady: Promise<RealtimeChannel> | null = null;
+  const reactionsChannel = () => {
+    if (reactionsReady) return reactionsReady;
+    reactionsReady = new Promise((resolve, reject) => {
+      const channel = sb.channel('reactions', { config: { broadcast: { self: false } } });
+      channel.subscribe(status => {
+        if (status === 'SUBSCRIBED') resolve(channel);
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          reactionsReady = null;
+          void sb.removeChannel(channel);
+          reject(new Error(status));
+        }
+      });
+    });
+    return reactionsReady;
+  };
 
   const toLive = (row: { poll: LivePoll | null; scene_label: string | null } | null): LiveState => ({ poll: row?.poll ?? null, sceneLabel: row?.scene_label ?? null });
 
@@ -48,7 +62,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
       const iv = window.setInterval(async () => {
         const { data } = await sb.from('live_state').select('poll, scene_label').eq('id', 1).maybeSingle();
         if (alive) cb(toLive(data));
-      }, 8000);
+      }, 3000);
       return () => { alive = false; clearInterval(iv); sb.removeChannel(ch); };
     },
 
@@ -67,7 +81,9 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
       return { choice: d.choice ?? null, bodies: d.bodies ?? [] };
     },
     react(emoji) {
-      reactionsChannel().send({ type: 'broadcast', event: 'react', payload: { emoji } });
+      reactionsChannel().then(channel => {
+        channel.send({ type: 'broadcast', event: 'react', payload: { emoji } });
+      }).catch(() => {});
     },
 
     async presenterReady() {

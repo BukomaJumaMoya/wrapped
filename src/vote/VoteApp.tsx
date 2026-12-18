@@ -13,19 +13,33 @@ const buzz = () => { try { navigator.vibrate?.(18); } catch { /* not supported *
 /** The phone app members open from the QR code. */
 export function VoteApp() {
   const [status, setStatus] = useState<'connecting' | 'ready' | 'error'>('connecting');
+  const [online, setOnline] = useState(navigator.onLine);
   const [live, setLive] = useState<LiveState>({ poll: null, sceneLabel: null });
   const [mine, setMine] = useState<MyAnswers>({ choice: null, bodies: [] });
   const [note, setNote] = useState('');
   const [closedFlash, setClosedFlash] = useState(false);
+  const [connectAttempt, setConnectAttempt] = useState(0);
   const lastPoll = useRef<string | null>(null);
 
   useEffect(() => {
+    const markOnline = () => setOnline(true);
+    const markOffline = () => setOnline(false);
+    addEventListener('online', markOnline);
+    addEventListener('offline', markOffline);
+    return () => {
+      removeEventListener('online', markOnline);
+      removeEventListener('offline', markOffline);
+    };
+  }, []);
+
+  useEffect(() => {
     let unsub = () => {};
+    setStatus('connecting');
     backend.joinAudience()
       .then(() => { setStatus('ready'); unsub = backend.onLive(setLive); })
       .catch(() => setStatus('error'));
     return () => unsub();
-  }, []);
+  }, [connectAttempt]);
 
   const poll = live.poll;
   useEffect(() => {
@@ -66,10 +80,14 @@ export function VoteApp() {
   return (
     <Background palette={palette} mode={poll ? 'glow' : 'ripple'} lowPower>
       <div className="vote" style={{ ['--tc' as string]: `var(--tc-${palette})` }}>
-        <header><span className="mark"><i />{EVENT.brand}</span><span className="st">{status === 'ready' ? 'Live' : status === 'error' ? 'Offline' : 'Connecting…'}</span></header>
+        <header><span className="mark"><i />{EVENT.brand}</span><span className="st">{!online ? 'Offline' : status === 'ready' ? 'Live' : status === 'error' ? 'Offline' : 'Connecting…'}</span></header>
         <AnimatePresence mode="wait">
           {status === 'error' ? (
-            <View key="err"><h1>Can’t connect.</h1><p className="soft">Check your signal and reload this page.</p></View>
+            <View key="err">
+              <h1>Can’t connect.</h1>
+              <p className="soft">Check your signal or switch to mobile data.</p>
+              <button className="go" type="button" onClick={() => setConnectAttempt(v => v + 1)}>Try again</button>
+            </View>
           ) : poll?.kind === 'choice' ? (
             <View key={poll.id}>
               <p className="kick">Vote now</p>

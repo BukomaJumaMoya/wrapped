@@ -107,8 +107,15 @@ export default function Presenter() {
     if (!live) return;
     const key = `${activePoll?.id ?? '-'}|${scene.id}`;
     if (key === sent.current) return;
-    sent.current = key;
-    backend.setLive(activePoll ? { id: activePoll.id, kind: activePoll.kind, question: activePoll.question, options: activePoll.options, awardId: activePoll.awardId } : null, scene.id, scene.label).catch(() => setNote('Could not update phones. Check your connection.'));
+    let retry: number | undefined;
+    let alive = true;
+    const sync = () => {
+      backend.setLive(activePoll ? { id: activePoll.id, kind: activePoll.kind, question: activePoll.question, options: activePoll.options, awardId: activePoll.awardId } : null, scene.id, scene.label)
+        .then(() => { if (alive) { sent.current = key; setNote(null); clearInterval(retry); } })
+        .catch(() => { if (!alive) return; setNote('Could not update phones. Retrying…'); retry ||= window.setInterval(sync, 3000); });
+    };
+    sync();
+    return () => { alive = false; clearInterval(retry); };
   }, [live, activePoll, scene.id, scene.label]);
 
   useEffect(() => {
