@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Background } from '../components/Background';
 import { QR } from '../components/QR';
 import { SHOW, fmtTime } from '../content/show';
+import { EVENT } from '../content/event';
 import { backend, publicUrl, type Results } from '../lib/backend';
 import { ReactionLayer } from './parts';
 import { SceneView } from './scenes';
@@ -148,7 +149,7 @@ export default function Presenter() {
         <header className="top">
           <div className="prog">{SHOW.map((s, i) => <i key={s.id} className={!usable(i) ? 'skip' : ''}><b style={{ width: `${progress(i) * 100}%` }} /></i>)}</div>
           <div className="bar">
-            <span className="mark"><i />2026 Wrapped</span>
+            <span className="mark">{EVENT.logoUrl ? <img className="present-logo" src={EVENT.logoUrl} alt={EVENT.logoAlt} /> : <><i />2026 Wrapped</>}</span>
             <div className="tools">
               {live ? <span className="live-dot" title="Live voting connected: number of phones joined">Live · {audience}</span>
                 : !offline && <a className="off-dot" href="/admin" target="_blank" rel="noreferrer" title="Phone voting is off. Sign in at /admin, this screen switches on by itself.">Voting off · Sign in</a>}

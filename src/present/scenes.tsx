@@ -70,6 +70,7 @@ function Intro({ scene }: SceneProps) {
 function Title() {
   return (
     <>
+      {EVENT.logoUrl && <Rise className="brand-logo"><img src={EVENT.logoUrl} alt={EVENT.logoAlt} /></Rise>}
       <Rise className="kick">{EVENT.club} presents</Rise>
       <Kinetic as="h1" className="d mega" text="2026" delay={0.15} />
       <Kinetic as="h1" className="d h1 ink" text="Wrapped" delay={0.45} />
@@ -391,6 +392,7 @@ function Closing({ live }: SceneProps) {
       <Rise className="kick">Thank you, {EVENT.club}</Rise>
       <Kinetic text={`2026: ${EVENT.showName}.`} className="d h2 ink" delay={0.1} />
       <Kinetic text="2027: Loading…" className="d h2" delay={0.5} />
+      {EVENT.logoUrl && <motion.img className="closing-logo" src={EVENT.logoUrl} alt={EVENT.logoAlt} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.4, duration: 0.8 }} />}
       <div className="load"><motion.i initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ delay: 1.6, duration: 1.8, ease }} /></div>
       <Rise className="p" delay={1.9}>{live && wishes ? `${n(wishes, 'wish', 'wishes')} loaded. 2027 is ${pct}% ready. ` : ''}Make the rest screenshot-worthy. Good night, Kitante!</Rise>
     </>

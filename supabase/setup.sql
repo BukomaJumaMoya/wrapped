@@ -213,7 +213,7 @@ grant execute on function public.list_polls() to anon, authenticated;
 
 -- Storage buckets (public read). The card renderer uploads with the service role key.
 do $$ begin
-  insert into storage.buckets (id, name, public) values ('photos', 'photos', true), ('cards', 'cards', true)
+  insert into storage.buckets (id, name, public) values ('photos', 'photos', true), ('cards', 'cards', true), ('branding', 'branding', true)
   on conflict (id) do update set public = true;
 exception when undefined_table or invalid_schema_name then null; end $$;
 
@@ -303,6 +303,15 @@ drop policy if exists "admins add presentation config" on public.presentation_co
 create policy "admins add presentation config" on public.presentation_config for insert to authenticated with check (public.is_admin());
 drop policy if exists "admins edit presentation config" on public.presentation_config;
 create policy "admins edit presentation config" on public.presentation_config for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+do $$ begin
+  drop policy if exists "branding public read" on storage.objects;
+  create policy "branding public read" on storage.objects for select using (bucket_id = 'branding');
+  drop policy if exists "admins upload branding" on storage.objects;
+  create policy "admins upload branding" on storage.objects for insert to authenticated with check (bucket_id = 'branding' and public.is_admin());
+  drop policy if exists "admins replace branding" on storage.objects;
+  create policy "admins replace branding" on storage.objects for update to authenticated using (bucket_id = 'branding' and public.is_admin()) with check (bucket_id = 'branding' and public.is_admin());
+exception when undefined_table or invalid_schema_name then null; end $$;
 
 -- ===== 20261218000000_award_categories.sql
 -- Editable award categories. One row stores the complete ordered category list.

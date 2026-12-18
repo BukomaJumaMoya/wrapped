@@ -54,6 +54,7 @@
 @media (max-width: 640px) { .category-summary { align-items: flex-start; } .category-actions { flex-wrap: wrap; justify-content: flex-end; } .category-fields { grid-template-columns: minmax(0, 1fr); } }
 .event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .event-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+.logo-upload input { min-height: 48px; padding: 8px; }
 .event-grid input, .event-grid textarea { width: 100%; box-sizing: border-box; }
 .event-grid textarea { min-height: 68px; resize: vertical; font: 500 15px/1.4 var(--body); padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .22); background: #141418; color: #fff; }
 .event-stat { background: #0b0b10; border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }

@@ -9,6 +9,8 @@ export interface EventConfig {
   tagline: string;
   date: string;
   hashtag: string;
+  logoUrl: string;
+  logoAlt: string;
   signatories: { name: string; role: string }[];
   stats: { id: string; top: string; value: number | null; unit: string; caption: string; palette: PaletteName }[];
   warmup: { question: string; options: string[] };
@@ -41,6 +43,8 @@ export const DEFAULT_EVENT: EventConfig = {
   /** Printed on every award card. */
   date: 'December 2026',
   hashtag: '#KitanteWrapped',
+  logoUrl: '/branding/kitante-logo.svg',
+  logoAlt: 'Rotaract Club of Kitante logo',
   /** Signature lines on the award cards. Leave the list empty to hide them. */
   signatories: [
     { name: '[Name]', role: 'Club President' },

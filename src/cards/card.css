@@ -30,7 +30,10 @@
 
 .card-foot { display: flex; flex-direction: column; gap: 34px; }
 .card-post .card-foot { gap: 24px; }
-.card-meta { display: flex; justify-content: space-between; gap: 24px; font: 700 26px/1.2 var(--body); color: #fff; opacity: .9; }
+.card-meta { display: flex; justify-content: space-between; align-items: center; gap: 24px; font: 700 26px/1.2 var(--body); color: #fff; opacity: .9; }
+.card-club-logo { display: inline-flex; align-items: center; min-height: 72px; }
+.card-club-logo img { height: 72px; max-width: 260px; object-fit: contain; }
+.card-post .card-club-logo img { height: 58px; max-width: 220px; }
 
 /* Photo-led layout: the winner's face is the hero, framed like a trading card. */
 .card.has-photo.card-story .card-shade { background: linear-gradient(180deg, rgba(9,9,11,.1) 0%, rgba(9,9,11,.3) 40%, rgba(9,9,11,.9) 54%, rgba(9,9,11,.94) 82%, rgba(9,9,11,.65) 100%); }

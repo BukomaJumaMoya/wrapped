@@ -75,6 +75,7 @@ export interface Backend {
   /** Upload a square JPEG for a person and return its URL. Presenter/admin only. */
   uploadPhoto(slug: string, name: string, jpeg: Blob): Promise<string>;
   removePhoto(slug: string): Promise<void>;
+  uploadBrandLogo?(file: Blob): Promise<string>;
 }
 
 export interface PollRecord extends LivePoll { status?: 'open' | 'closed' }

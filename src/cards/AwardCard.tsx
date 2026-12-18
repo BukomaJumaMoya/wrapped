@@ -87,7 +87,7 @@ export const AwardCard = forwardRef<HTMLDivElement, Props>(function AwardCard({ 
         </div>
 
         <footer className="card-foot">
-          <div className="card-meta"><span>{EVENT.club}</span><span>{EVENT.date} · {EVENT.hashtag}</span></div>
+          <div className="card-meta"><span className="card-club-logo">{EVENT.logoUrl ? <img src={EVENT.logoUrl} alt={EVENT.logoAlt} /> : EVENT.club}</span><span>{EVENT.date} · {EVENT.hashtag}</span></div>
         </footer>
       </div>
     </div>

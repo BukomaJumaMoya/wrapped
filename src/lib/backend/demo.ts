@@ -210,6 +210,14 @@ export function createDemoBackend(): Backend {
       post({ t: 'photos' });
       return url;
     },
+    async uploadBrandLogo(file) {
+      return await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error('Could not read logo file.'));
+        reader.readAsDataURL(file);
+      });
+    },
     async removePhoto(slug) {
       const all = await this.photos();
       delete all[slug];

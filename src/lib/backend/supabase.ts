@@ -195,6 +195,12 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
       if (error) throw error;
       return url;
     },
+    async uploadBrandLogo(file) {
+      const path = `club-logo-${Date.now()}-${Math.random().toString(36).slice(2)}.png`;
+      const up = await sb.storage.from('branding').upload(path, file, { contentType: file.type || 'image/png', cacheControl: '31536000', upsert: true });
+      if (up.error) throw up.error;
+      return sb.storage.from('branding').getPublicUrl(path).data.publicUrl;
+    },
     async removePhoto(slug) {
       const { error } = await sb.from('people').update({ photo_url: null, updated_at: new Date().toISOString() }).eq('slug', slug);
       if (error) throw error;

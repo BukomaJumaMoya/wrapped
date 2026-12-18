@@ -72,6 +72,9 @@ export function EventEditor() {
         <label>Brand<input value={draft.brand} onChange={e => patch({ brand: e.target.value })} /></label>
         <label>Edition<input value={draft.edition} onChange={e => patch({ edition: e.target.value })} /></label>
         <label>Club<input value={draft.club} onChange={e => patch({ club: e.target.value })} /></label>
+        <label>Logo URL<input value={draft.logoUrl} onChange={e => patch({ logoUrl: e.target.value })} placeholder="/branding/kitante-logo.svg" /></label>
+        <label className="logo-upload">Upload logo<input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onChange={async e => { const file = e.target.files?.[0]; if (!file) return; try { if (!backend.uploadBrandLogo) throw new Error('Logo upload is not available.'); const url = await backend.uploadBrandLogo(file); patch({ logoUrl: url }); setMsg('Logo uploaded. Save show settings to apply it.'); } catch (error) { setMsg(error instanceof Error ? error.message : 'Could not upload logo.'); } finally { e.target.value = ''; } }} /></label>
+        <label>Logo alt text<input value={draft.logoAlt} onChange={e => patch({ logoAlt: e.target.value })} /></label>
         <label>Tagline<input value={draft.tagline} onChange={e => patch({ tagline: e.target.value })} /></label>
         <label>Start title<input value={draft.startTitle} onChange={e => patch({ startTitle: e.target.value })} /></label>
         <label>Rules heading<input value={draft.rulesTitle} onChange={e => patch({ rulesTitle: e.target.value })} /></label>
