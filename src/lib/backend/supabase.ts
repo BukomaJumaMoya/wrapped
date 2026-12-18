@@ -150,10 +150,13 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
       }
 
       const kept = rows.map(r => r.award_id);
-      const remove = kept.length
-        ? await sb.from('award_results').delete().not('award_id', 'in', `(${kept.map(id => `'${id}'`).join(',')})`)
-        : await sb.from('award_results').delete().neq('award_id', '');
-      if (remove.error) throw new Error(`${rpcDetail} | Fallback cleanup failed: ${remove.error.message} (${remove.error.code})`);
+      const existing = await sb.from('award_results').select('award_id');
+      if (existing.error) throw new Error(`${rpcDetail} | Fallback cleanup failed: ${existing.error.message} (${existing.error.code})`);
+      const staleIds = (existing.data ?? []).map(row => row.award_id as string).filter(id => !kept.includes(id));
+      if (staleIds.length) {
+        const remove = await sb.from('award_results').delete().in('award_id', staleIds);
+        if (remove.error) throw new Error(`${rpcDetail} | Fallback cleanup failed: ${remove.error.message} (${remove.error.code})`);
+      }
     },
     async awardCategories() {
       const { data, error } = await sb.from('award_category_config').select('categories').eq('id', 'main').maybeSingle();
