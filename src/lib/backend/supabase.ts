@@ -131,8 +131,29 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
       return Object.fromEntries((data ?? []).map(r => [r.award_id as string, { winner: r.winner as string, nominees: (r.nominees as { name: string; count: number }[]) ?? [], tie: !!r.tie, photo: null }]));
     },
     async saveAwardResults(all) {
-      const { error } = await sb.rpc('save_award_results', { p_results: all });
-      if (error) throw error;
+      const rpc = await sb.rpc('save_award_results', { p_results: all });
+      if (!rpc.error) return;
+
+      const rpcDetail = [rpc.error.message, rpc.error.details, rpc.error.hint, rpc.error.code].filter(Boolean).join(' | ');
+
+      const rows = Object.entries(all).map(([award_id, r]) => ({
+        award_id,
+        winner: r.winner,
+        nominees: r.nominees,
+        tie: r.tie,
+        updated_at: new Date().toISOString()
+      })).filter(r => r.winner.trim());
+
+      if (rows.length) {
+        const upsert = await sb.from('award_results').upsert(rows);
+        if (upsert.error) throw new Error(`${rpcDetail} | Fallback failed: ${upsert.error.message} (${upsert.error.code})`);
+      }
+
+      const kept = rows.map(r => r.award_id);
+      const remove = kept.length
+        ? await sb.from('award_results').delete().not('award_id', 'in', `(${kept.map(id => `'${id}'`).join(',')})`)
+        : await sb.from('award_results').delete().neq('award_id', '');
+      if (remove.error) throw new Error(`${rpcDetail} | Fallback cleanup failed: ${remove.error.message} (${remove.error.code})`);
     },
     async awardCategories() {
       const { data, error } = await sb.from('award_category_config').select('categories').eq('id', 'main').maybeSingle();
@@ -140,8 +161,12 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend & {
       return data ? data.categories as Award[] : null;
     },
     async saveAwardCategories(all) {
-      const { error } = await sb.rpc('save_award_categories', { p_categories: all });
-      if (error) throw error;
+      const rpc = await sb.rpc('save_award_categories', { p_categories: all });
+      if (!rpc.error) return;
+
+      const rpcDetail = [rpc.error.message, rpc.error.details, rpc.error.hint, rpc.error.code].filter(Boolean).join(' | ');
+      const fallback = await sb.from('award_category_config').upsert({ id: 'main', categories: all, updated_at: new Date().toISOString() });
+      if (fallback.error) throw new Error(`${rpcDetail} | Fallback failed: ${fallback.error.message} (${fallback.error.code})`);
     },
     async photos() {
       const { data } = await sb.from('people').select('slug, photo_url').not('photo_url', 'is', null);
