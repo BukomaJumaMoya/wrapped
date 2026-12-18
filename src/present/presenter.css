@@ -43,6 +43,8 @@
 .reactions span { position: absolute; bottom: -8vh; font-size: min(7vh, 64px); }
 
 /* type */
+.award-title-long { max-width: 820px; font-size: min(5.2vw, 8.2vh, 104px); line-height: .92; text-wrap: balance; }
+@media (orientation: portrait) { .award-title-long { max-width: 100%; font-size: min(8.4vw, 7.5vh); } }
 .intro { color: var(--tc); }
 .mega { font-size: min(26vw, 34vh); line-height: .86; letter-spacing: -.05em; color: var(--tc); }
 .rules { display: flex; flex-direction: column; gap: 6px; min-height: calc(var(--h1) * 3.3); justify-content: center; }
