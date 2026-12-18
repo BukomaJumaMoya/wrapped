@@ -145,7 +145,7 @@ function AwardHead({ scene, kind }: { scene: Scene; kind: string }) {
   return (
     <>
       <Rise className="kick">Award {awardNo(a.id)} · {kind}</Rise>
-      <Kinetic text={a.id === 'behind-the-scenes' ? 'Behind-the-Scenes|Hero' : a.title} className={`d h2 ink${a.title.length > 26 ? ' award-title-long' : ''}`} delay={0.1} />
+      <Kinetic text={a.id === 'behind-the-scenes' ? 'Behind-the|Scenes|Hero' : a.title} className={`d h2 ink${a.title.length > 26 ? ' award-title-long' : ''}`} delay={0.1} />
       <Rise className="p" delay={0.45}>{a.blurb}</Rise>
     </>
   );
